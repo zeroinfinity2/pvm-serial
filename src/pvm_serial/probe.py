@@ -7,6 +7,7 @@ model treats them all as harmless.
 
 from __future__ import annotations
 
+from importlib.metadata import PackageNotFoundError, version
 from time import monotonic, sleep
 
 from .exceptions import ProtocolError
@@ -21,18 +22,25 @@ SERIAL = MODEL.serial
 INQUIRIES = tuple(sorted(MODEL.inquiries, key=lambda request: (request != b"\x6e", request)))
 
 
-def packets(address: int) -> tuple[bytes, ...]:
-    return tuple(build_frame(address, MODEL.controller_address, request[0], request[1:]) for request in INQUIRIES)
+def packets(address: int, inquiries: tuple[bytes, ...] = INQUIRIES) -> tuple[bytes, ...]:
+    return tuple(build_frame(address, MODEL.controller_address, request[0], request[1:]) for request in inquiries)
+
+
+def library_version() -> str:
+    try:
+        return version("pvm-serial")
+    except PackageNotFoundError:
+        return "unknown"
 
 
 def transport(port: str) -> SerialTransport:
     return SerialTransport(port, REPLY_SECONDS, SERIAL)
 
 
-def probe(connection: Transport, address: int) -> list[dict[str, object]]:
+def probe(connection: Transport, address: int, inquiries: tuple[bytes, ...] = INQUIRIES) -> list[dict[str, object]]:
     """Send each inquiry once and return every byte that came back, valid or not."""
     records = []
-    for packet in packets(address):
+    for packet in packets(address, inquiries):
         connection.flush()
         connection.write(packet)
         started = monotonic()

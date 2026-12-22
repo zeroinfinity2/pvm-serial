@@ -11,7 +11,7 @@ One model, the PVM-1953MD, was tested on a real monitor. The others come from So
 | PVM-20M7MDE | **From Sony's manual, untested** | [Sony 3-810-592-11](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/models/pvm-20m7mde.md) |
 | PVM-1353MD, PVM-2053MD | **Assumed from a similar model, untested** | [The PVM-1953MD's declaration](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/compatibility.md#pvm-1353md-and-pvm-2053md) |
 
-If you have one of the untested models, [your test can change its status](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md). A model that isn't listed isn't supported, and there is no general mode that writes to it.
+If you have a PVM and a cable, `pvm-serial guide` [tests it with you](#test-your-monitor), step by step. If it is one of the untested models, [your test can change its status](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md). A model that isn't listed isn't supported, and there is no general mode that writes to it.
 
 ## Install
 
@@ -24,6 +24,16 @@ python -m pip install pvm-serial
 Connect an RS-232 adapter to the monitor's RS-232C port, and set its on-screen REMOTE menu to **REMOTE & LOCAL**. See [hardware setup](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/hardware-setup.md) for the cable and the port settings.
 
 **CRT electrical hazard.** Keep the cabinet closed. A CRT holds dangerous high voltage. Serial control needs only the rear connectors.
+
+## Test your monitor
+
+```sh
+pvm-serial guide
+```
+
+This asks you for everything it needs, so you don't have to read any code. It starts with inquiries. Before each change it shows what it will send, and it needs your yes. It asks what you saw on the screen, and then puts the old setting back. It never uses what [safe mode](#safe-mode) guards. At the end you get one report file, and it tells you how to [send it](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md).
+
+It also works for a model that isn't listed. It compares the monitor's replies with the known ones, and offers changes only if every reply fits exactly one of them.
 
 ## First use
 

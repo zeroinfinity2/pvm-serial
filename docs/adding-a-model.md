@@ -2,7 +2,7 @@
 
 A model is one Python file and its tests. The file says how to talk to the monitor, what it can do, and how anyone knows. The library does the rest: frames, replies, readback, refusals and the command line.
 
-You need a source for every command: Sony's *Interface Manual for Programmers* for that model, or packets from a real one. [Test the monitor](testing-a-model.md) if you can. Without a source, open an issue instead of guessing.
+You need a source for every command: Sony's *Interface Manual for Programmers* for that model, or packets from a real one. [Test the monitor](testing-a-model.md) if you can. If its replies fit a known family, `pvm-serial guide` writes a first draft of the file and its tests. Without a source, open an issue instead of guessing.
 
 ## An example
 
@@ -146,7 +146,7 @@ Offer the class as an entry point, one for each name:
 ```toml
 [project]
 name = "my-pvm"
-dependencies = ["pvm-serial>=0.2,<0.3"]
+dependencies = ["pvm-serial>=0.3,<0.4"]
 
 [project.entry-points."pvm_serial.models"]
 "PVM-EXAMPLE" = "my_pvm:PVMEXAMPLE"

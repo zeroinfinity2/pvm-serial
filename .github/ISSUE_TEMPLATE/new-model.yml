@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read [how to test a model](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md) first. Start with inquiries. Leave factory reset, saving, white balance, landing and degauss alone.
+        Read [how to test a model](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md) first. The easiest way is `pvm-serial guide`. It writes one report: drag it into **Results** below, and leave Setup and Packets empty. By hand, start with inquiries. Leave factory reset, saving, white balance, landing and degauss alone.
         Remove port names, serial numbers and anything private before you post. Link to a Sony document instead of attaching it.
   - type: input
     id: model
@@ -39,7 +39,7 @@ body:
     id: results
     attributes:
       label: Results
-      description: For each control, the command, what the library reported, what you saw on the screen, and whether you could set it back.
+      description: Drag the guide's report here. Or for each control, the command, what the library reported, what you saw on the screen, and whether you could set it back.
   - type: input
     id: source
     attributes:

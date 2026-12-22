@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add `pvm-serial guide`. It tests a listed monitor, or compares an unlisted one with the known families, step by step. It shows each change before it sends it, puts the old setting back, and writes one report to share. For an unlisted model it also drafts the model file and its tests.
+
+The library and the PVM-1953MD behave as in 0.2.0.
+
 ## 0.2.0
 
 The package is now **pvm-serial**, a library for several PVM models. The PVM-1953MD behaves as in 0.1.0.
