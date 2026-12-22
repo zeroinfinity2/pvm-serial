@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pvm-1953md-serial"
-version = "0.1.0"
-description = "RS-232 control and protocol research for the Sony PVM-1953MD"
+name = "pvm-serial"
+version = "0.2.0"
+description = "RS-232 control of Sony PVM monitors, with one module for each model"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -19,12 +19,12 @@ classifiers = [
 ]
 
 [project.scripts]
-sony-pvm = "sony_pvm.cli:main"
+pvm-serial = "pvm_serial.cli:main"
 
 [project.urls]
-Repository = "https://github.com/zeroinfinity2/pvm-1953md-serial"
-Issues = "https://github.com/zeroinfinity2/pvm-1953md-serial/issues"
-Protocol = "https://github.com/zeroinfinity2/pvm-1953md-serial/blob/main/docs/protocol.md"
+Repository = "https://github.com/zeroinfinity2/pvm-serial"
+Issues = "https://github.com/zeroinfinity2/pvm-serial/issues"
+Protocol = "https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/protocol.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

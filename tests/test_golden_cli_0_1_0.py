@@ -14,12 +14,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sony_pvm import cli
-from sony_pvm import client as driver
+from pvm_serial import cli
+from pvm_serial import monitor as driver
 from test_golden_0_1_0 import Monitor
 
-PROGRAM = "sony-pvm"
-OPTIONS = ()  # Options that a later version needs before the 0.1.0 arguments.
+PROGRAM = "pvm-serial"
+OPTIONS = ("--model", "PVM-1953MD")  # What a later version needs before the 0.1.0 arguments.
 GOLDEN = Path(__file__).resolve().parent / "golden_cli_0_1_0.json"
 OPERATIONS = (
     "status", "capabilities", "input get", "input line-a", "input line-b", "input rgb-a", "input rgb-b",

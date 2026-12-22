@@ -18,13 +18,11 @@ from enum import Enum
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
-from sony_pvm import (
-    Input, PictureControl, PVM1953MD, PVMError, ScanMode, SignalType, SyncMode, TransportError,
-)
-from sony_pvm import client as driver
-from sony_pvm import exceptions as errors
-from sony_pvm.diagnostics import ExperimentalInquiry, inquire
-from sony_pvm.protocol import FrameReader, build_frame
+from pvm_serial import PictureControl, PVMError, ScanMode, SignalType, SyncMode, TransportError
+from pvm_serial import exceptions as errors
+from pvm_serial import monitor as driver
+from pvm_serial.models.pvm_1953md import ExperimentalInquiry, Input, PVM1953MD, inquire
+from pvm_serial.protocol import FrameReader, build_frame
 
 TESTS = Path(__file__).resolve().parent
 GOLDEN = TESTS / "golden_0_1_0.json"

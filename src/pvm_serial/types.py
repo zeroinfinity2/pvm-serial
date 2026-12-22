@@ -1,18 +1,12 @@
-"""Public enums, serial observations and write results."""
+"""Results and settings that the models share."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from enum import IntEnum, StrEnum
-from typing import Generic, TypeVar
-
-
-class Input(IntEnum):
-    LINE_A = 0x00
-    LINE_B = 0x20
-    RGB_A = 0x40
-    RGB_B = 0x60
+from enum import Enum, IntEnum, StrEnum
+from typing import ClassVar, Generic, TypeVar
 
 
 class ScanMode(StrEnum):
@@ -21,18 +15,13 @@ class ScanMode(StrEnum):
     UNDERSCAN = "underscan"
 
 
-class RemoteMode(IntEnum):
-    REMOTE_AND_LOCAL = 0x12
-    LOCAL = 0x22
-
-
 class SignalType(IntEnum):
     RGB = 1
     COMPONENT = 2
 
 
 class SyncMode(IntEnum):
-    INTERNAL = 1
+    INTERNAL = 1  # Sync on the green or Y signal.
     EXTERNAL = 2
 
 
@@ -47,39 +36,46 @@ class PictureControl(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class InputStatus:
-    selected: Input | None
+    selected: Enum | None
     code: int
 
 
 @dataclass(frozen=True, slots=True)
 class RemoteStatus:
-    mode: RemoteMode | None
+    mode: Enum | None
     code: int
 
 
 @dataclass(frozen=True, slots=True)
 class SwitchStatus:
+    """The switch flags in one byte, at the same bits on every model known to have them."""
+
     flags: int
+
+    TALLY: ClassVar[int] = 0x08
+    OVERSCAN: ClassVar[int] = 0x04
+    UNDERSCAN: ClassVar[int] = 0x02
 
     @property
     def tally(self) -> bool:
-        return bool(self.flags & 0x08)
+        return bool(self.flags & self.TALLY)
 
     @property
     def overscan(self) -> bool:
-        return bool(self.flags & 0x04)
+        return bool(self.flags & self.OVERSCAN)
 
     @property
     def underscan(self) -> bool:
-        return bool(self.flags & 0x02)
+        return bool(self.flags & self.UNDERSCAN)
 
     @property
     def scan_mode(self) -> ScanMode | None:
-        return {
-            0: ScanMode.NORMAL,
-            2: ScanMode.UNDERSCAN,
-            4: ScanMode.OVERSCAN,
-        }.get(self.flags & 0x06)
+        """None when both scan flags are on."""
+        if self.overscan and self.underscan:
+            return None
+        if self.overscan:
+            return ScanMode.OVERSCAN
+        return ScanMode.UNDERSCAN if self.underscan else ScanMode.NORMAL
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,19 +100,14 @@ class PictureValue:
 
 
 @dataclass(frozen=True, slots=True)
-class PictureSettings:
-    chroma: PictureValue
-    phase: PictureValue
-    brightness: PictureValue
-    aperture: PictureValue
-    contrast: PictureValue
-    volume: PictureValue
-
-    def __getitem__(self, control: PictureControl) -> PictureValue:
-        return getattr(self, control.value)
+class PictureLimits:
+    minimum: int
+    maximum: int
+    max_step: int | None  # The largest relative step. None: the monitor takes the value itself.
 
 
 T_co = TypeVar("T_co", covariant=True)
+U = TypeVar("U")
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,36 +118,32 @@ class Observation(Generic[T_co]):
     raw_packet: bytes
     observed_at: datetime
 
+    def map(self, transform: Callable[[T_co], U]) -> Observation[U]:
+        """The same snapshot with another value taken from it."""
+        return Observation(transform(self.value), self.raw_packet, self.observed_at)
+
 
 @dataclass(frozen=True, slots=True)
 class Change(Generic[T_co]):
     requested: T_co
-    serially_reported: Observation[T_co]
+    serially_reported: Observation[T_co] | None  # None: the monitor has no readback for it.
     acknowledgements_complete: bool
     physically_verified: None = None
 
 
 @dataclass(frozen=True, slots=True)
 class Status:
-    remote: Observation[RemoteStatus]
-    input: Observation[InputStatus]
-    switches: Observation[SwitchStatus]
+    """A part is None when the model has no such read."""
 
-
-@dataclass(frozen=True, slots=True)
-class PictureLimits:
-    minimum: int
-    maximum: int
-    max_step: int
+    remote: Observation[RemoteStatus] | None
+    input: Observation[InputStatus] | None
+    switches: Observation[SwitchStatus] | None
 
 
 @dataclass(frozen=True, slots=True)
 class Capabilities:
     model: str
-    inputs: tuple[Input, ...]
+    inputs: tuple[Enum, ...]
     scan_modes: tuple[ScanMode, ...]
     tally: bool
     picture_limits: tuple[tuple[PictureControl, PictureLimits], ...]
-    rgb_a_write_states: tuple[tuple[SignalType, SyncMode], ...]
-    rgb_b_write: bool
-    geometry_write: bool
