@@ -1,0 +1,40 @@
+name: Bug
+description: Something in the library or command-line tool is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove port names, serial numbers and anything private before you post.
+  - type: input
+    id: version
+    attributes:
+      label: pvm-serial version, Python version and operating system
+      placeholder: 0.2.0, Python 3.14, Debian 13
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Monitor model
+      placeholder: PVM-1953MD
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you run?
+      description: The command or a short piece of code.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: packets
+    attributes:
+      label: Packets
+      description: The output with --verbose, if a monitor was connected.
+      render: text

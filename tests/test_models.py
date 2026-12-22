@@ -6,6 +6,7 @@ shows that a monitor accepts these packets. They show that the code follows the 
 
 import itertools
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from example_model import PVMEXAMPLE
@@ -159,6 +160,11 @@ class EveryModelTests(unittest.TestCase):
     def test_a_harmful_write_needs_a_reason(self):
         with self.assertRaises(ValueError):
             Write(lambda: b"\x4e", Evidence.DOCUMENTED, "p. 1", harmful=True)
+
+    def test_one_verified_operation_does_not_make_a_model_verified(self):
+        model = PVMEXAMPLE.model
+        read = replace(model.reads["input"], evidence=Evidence.VERIFIED)
+        self.assertEqual(replace(model, reads={"input": read}).status, "Partly verified on hardware")
 
     def test_opt_in_names_are_checked(self):
         for names, error in ((("everything",), ValueError), (("*",), ValueError), ("input", TypeError)):

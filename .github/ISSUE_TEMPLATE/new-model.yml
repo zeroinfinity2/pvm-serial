@@ -1,0 +1,47 @@
+name: Model test or new model
+description: Report a test on a real monitor, or offer a source for a model
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [how to test a model](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md) first. Start with inquiries. Leave factory reset, saving, white balance, landing and degauss alone.
+        Remove port names, serial numbers and anything private before you post. Link to a Sony document instead of attaching it.
+  - type: input
+    id: model
+    attributes:
+      label: Exact model name on the monitor
+      placeholder: PVM-20M7MDE
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What do you have?
+      options:
+        - A test of a model that is listed as untested
+        - Replies from a model that isn't listed
+        - A manual or another source for a model
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: The adapter, the cable, the monitor's REMOTE menu setting and the pvm-serial version.
+  - type: textarea
+    id: replies
+    attributes:
+      label: Packets
+      description: The probe file, or the output with --verbose.
+      render: text
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: For each control, the command, what the library reported, what you saw on the screen, and whether you could set it back.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Document number and page, or a link.

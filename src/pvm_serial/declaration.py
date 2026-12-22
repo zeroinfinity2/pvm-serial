@@ -87,8 +87,10 @@ class Model:
     def status(self) -> str:
         """What a user must know first. It follows from the evidence."""
         found = {entry.evidence for entry in (*self.reads.values(), *self.writes.values())}
-        if Evidence.VERIFIED in found:
+        if found == {Evidence.VERIFIED}:
             return "Verified on hardware"
+        if Evidence.VERIFIED in found:
+            return "Partly verified on hardware"
         if Evidence.DOCUMENTED in found:
             return "From Sony's manual, untested"
         return "Assumed from a similar model, untested"

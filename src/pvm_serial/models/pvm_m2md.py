@@ -153,7 +153,7 @@ MODEL = Model(
         "white_balance": Write(white_balance_write, DOCUMENTED, MANUAL + "8-9", harmful=True,
                                warning="It changes the monitor's color calibration."),
         "degauss": Write(degauss_write, DOCUMENTED, MANUAL + "7", harmful=True,
-                         warning="It fires the degauss coil. Repeating it soon can overheat the circuit."),
+                         warning="It fires the degauss coil, which must cool down before the next time."),
         "save": Write(save_write, DOCUMENTED, MANUAL + "10", harmful=True,
                       warning="It overwrites what the monitor keeps in nonvolatile memory."),
         "reset": Write(reset_write, DOCUMENTED, MANUAL + "11-12", harmful=True,
@@ -170,8 +170,9 @@ MODEL = Model(
 class PVMM2MD(Monitor):
     """Sony PVM-14M2MD and PVM-20M2MD, versions U, E and A. From Sony's manual, untested.
 
-    The picture settings are the manual's presets, 0 to 255. The monitor drops them when it
-    goes from remote to local, and ignores its front panel controls while they apply (p. 9).
+    The picture settings are the manual's presets, 0 to 255. The monitor loses
+    them when it goes from remote to local, unless they are saved. It ignores its front panel
+    controls while it is controlled by this protocol (p. 9).
     """
 
     model = MODEL

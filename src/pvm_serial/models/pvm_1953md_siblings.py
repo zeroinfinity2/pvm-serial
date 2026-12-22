@@ -3,7 +3,7 @@
 Everything here is the PVM-1953MD's declaration. Sony's operating instructions cover the
 PVM-1353MD with it, and Sony's service manual the PVM-2053MD, whose inputs and RS-232C
 connector it lists as the same (p. 1-4). Sony made a programmer's manual for these
-monitors, but nobody has found a copy, and nobody has tried this on either one.
+monitors, but we haven't found a copy, and nobody has tried this on either one.
 """
 
 from ..declaration import assumed_from

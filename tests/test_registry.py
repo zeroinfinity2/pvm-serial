@@ -79,6 +79,14 @@ class RegistryTests(unittest.TestCase):
         for name in ("protocol", "transport", "monitor", "declaration", "types", "common", "registry", "cli"):
             self.assertNotIn("models.pvm_", (root / f"{name}.py").read_text(encoding="utf-8"))
 
+    def test_the_documentation_matches(self):
+        root = Path(__file__).resolve().parents[1]
+        example = (root / "tests/example_model.py").read_text(encoding="utf-8").strip()
+        self.assertIn(f"```python\n{example}\n```", (root / "docs/adding-a-model.md").read_text(encoding="utf-8"))
+        rows = [row for row in (root / "README.md").read_text(encoding="utf-8").splitlines() if row.startswith("| PVM-")]
+        listed = {name.strip(): row.split("**")[1] for row in rows for name in row.split("|")[1].split(",")}
+        self.assertEqual(listed, STATUS)
+
 
 if __name__ == "__main__":
     unittest.main()

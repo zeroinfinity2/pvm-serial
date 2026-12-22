@@ -1,72 +1,117 @@
-# Sony PVM-1953MD RS-232
+# pvm-serial
 
-A Python library and command-line tool for controlling the Sony PVM-1953MD professional CRT over its external RS-232C port. The project preserves the experiments behind the driver because the model-specific Sony *Interface Manual for Programmers* has been difficult to locate.
+A Python library and command-line tool that controls Sony PVM monitors through their RS-232C port. Each monitor model is a module, and new models can be added here or in another package.
 
-| Capability | Coverage |
-| --- | --- |
-| Video input | Select LINE A, LINE B, RGB A, or RGB B and read the serial selection |
-| Tally and scan | Switch tally and select normal scan, overscan, or underscan with flag readback |
-| Remote status | Read REMOTE & LOCAL and LOCAL, with raw values retained for unknown modes |
-| RGB and component | Read both channel bit fields and write the tested RGB A configurations |
-| Picture and audio | Read six registers and set bounded integer targets through verified relative adjustments |
-| Diagnostics | Timestamped raw reply packets, packet logging, and separate read-only experimental inquiries |
+One model, the PVM-1953MD, was tested on a real monitor. The others come from Sony's manuals or from a similar model, and **nobody has tried them**.
 
-Physical observations come from the supplied [experiment archive](research/README.md). Automated tests use recorded packets and a simulator. See the [evidence index](research/evidence-index.md) for coverage and confidence.
+| Model | Status | Based on |
+| --- | --- | --- |
+| PVM-1953MD | **Verified on hardware** | Tests on one monitor, with [recorded packets](https://github.com/zeroinfinity2/pvm-serial/blob/main/research/evidence-index.md) |
+| PVM-14M2MDU, PVM-14M2MDE, PVM-14M2MDA, PVM-20M2MDU, PVM-20M2MDE, PVM-20M2MDA | **From Sony's manual, untested** | [Sony 3-861-699-11](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/models/m2md.md) |
+| PVM-20M7MDE | **From Sony's manual, untested** | [Sony 3-810-592-11](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/models/pvm-20m7mde.md) |
+| PVM-1353MD, PVM-2053MD | **Assumed from a similar model, untested** | [The PVM-1953MD's declaration](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/compatibility.md#pvm-1353md-and-pvm-2053md) |
+
+If you have one of the untested models, [your test can change its status](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md). A model that isn't listed isn't supported, and there is no general mode that writes to it.
 
 ## Install
 
-Use Python 3.11 or later. Install from the checkout with `python -m pip install .`. The runtime dependency is pyserial. Version 0.1.0 is distributed from source here.
+You need Python 3.11 or later.
 
-Use an RS-232-level USB adapter and connect to the rear RS-232C port. The verified serial profile is 9600 baud, 8E1, RTS asserted and flow control disabled. Set the monitor's remote menu to **REMOTE & LOCAL** for initial testing. See the [hardware setup](docs/hardware-setup.md) for connector details and troubleshooting.
+```sh
+python -m pip install pvm-serial
+```
 
-**CRT electrical hazard.** Keep the cabinet closed. The CRT contains dangerous high voltage. External serial control requires access only to the rear connectors. Refer internal service to qualified personnel. [Sony operating instructions](https://www.ifixit.com/Document/TND5KRBChBdWC6tS/Sony%20Trinitron%20Color%20Video%20Monitor%20Operators%20Manual_EN_FR_SP.pdf)
+Connect an RS-232 adapter to the monitor's RS-232C port, and set its on-screen REMOTE menu to **REMOTE & LOCAL**. See [hardware setup](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/hardware-setup.md) for the cable and the port settings.
 
-## Python
+**CRT electrical hazard.** Keep the cabinet closed. A CRT holds dangerous high voltage. Serial control needs only the rear connectors.
+
+## First use
 
 ```python
-from sony_pvm import Input, PVM1953MD, ScanMode
+from pvm_serial import ScanMode
+from pvm_serial.models import PVM1953MD
 
-with PVM1953MD(port="/dev/ttyUSB0", timeout=1.0) as monitor:
-    monitor.set_input(Input.RGB_B)
+with PVM1953MD("/dev/ttyUSB0") as monitor:
+    status = monitor.get_status()
+    print(status.remote.value.mode, status.input.value.selected)
+
+    monitor.set_input(monitor.Input.RGB_B)
     monitor.set_scan_mode(ScanMode.NORMAL)
-    monitor.set_tally(True)
 
     change = monitor.set_brightness(-20)
     print(change.requested, change.serially_reported.value)
-
-    picture = monitor.get_picture_settings()
-    print(picture.value.brightness.steps, picture.raw_packet.hex(" "))
-
-    status = monitor.get_status()
-    print(status.remote.value.mode, status.input.value.selected)
 ```
 
-Getters return timestamped `Observation` objects. Setters return `Change` objects with the request, serial readback and ACK information. Physical verification needs an independent observation. Readbacks can become stale, and serial input or picture state can differ from the state set through local controls. See the [Python API](docs/api.md) for options, exceptions and integration details.
+A setter sends its command, waits for the acknowledgement and reads the setting back. It raises an error if the readback doesn't match. The readback is what the monitor's serial side reports. After someone uses the front panel, it can differ from the picture.
+
+You can also choose a model by name:
+
+```python
+import pvm_serial
+
+for known in pvm_serial.known_models():
+    print(known.name, known.status, known.package)
+
+Monitor = pvm_serial.model("PVM-1953MD")
+```
+
+The [API page](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/api.md) covers every method, result and error.
+
+## Untested commands
+
+The library refuses a write that nobody has verified on that model, and sends nothing. You can allow one by its name:
+
+```python
+from pvm_serial.models import PVM20M2MDU
+
+with PVM20M2MDU("/dev/ttyUSB0", allow_unverified={"input"}) as monitor:
+    monitor.set_input(monitor.Input.LINE_A)
+```
+
+There is no way to allow everything at once. Reading is always allowed.
+
+## Safe mode
+
+Some commands could do harm: factory reset, saving to nonvolatile memory, white balance, beam landing and degauss. Safe mode refuses them, and it is on by default. Turn it off for one job, then back on:
+
+```python
+with PVM20M2MDU("/dev/ttyUSB0", allow_unverified={"degauss"}) as monitor:
+    monitor.safe_mode = False
+    monitor.degauss()
+    monitor.safe_mode = True
+```
+
+Safe mode asks "could this do harm?", and `allow_unverified` asks "has anyone tried this?". An untested command that could do harm needs both. The setting belongs to one monitor object, and nothing else can change it.
+
+The PVM-1953MD has no such commands.
 
 ## Command line
 
 ```sh
-sony-pvm --port /dev/ttyUSB0 status
-sony-pvm --port /dev/ttyUSB0 input rgb-b
-sony-pvm --port /dev/ttyUSB0 tally on
-sony-pvm --port /dev/ttyUSB0 scan normal
-sony-pvm --port /dev/ttyUSB0 picture get
-sony-pvm --port /dev/ttyUSB0 picture set brightness -20
-sony-pvm --port /dev/ttyUSB0 rgb set-a component internal
-sony-pvm --port COM3 --json status
-sony-pvm --json capabilities
+pvm-serial models
+pvm-serial --model PVM-1953MD --port /dev/ttyUSB0 status
+pvm-serial --model PVM-1953MD --port /dev/ttyUSB0 input rgb-b
+pvm-serial --model PVM-1953MD --port /dev/ttyUSB0 scan normal
+pvm-serial --model PVM-1953MD --port /dev/ttyUSB0 picture set brightness -20
+pvm-serial --model PVM-1953MD --port /dev/ttyUSB0 rgb set 69
+pvm-serial --model PVM-1953MD --port COM3 --json status
 ```
 
-Pass global options before the subcommand. Use `--verbose` for packet logs on stderr. Machine-readable success results go to stdout. Errors go to stderr and exit with a nonzero status.
+`pvm-serial --model PVM-20M7MDE --help` lists what that model offers. Options go before the subcommand. `--allow-unverified NAME` and `--safe-mode off` apply to that one command. Results go to stdout. Errors go to stderr with a nonzero exit status.
 
-## Scope and research
+## Limits to know about
 
-Brightness writes are limited to −20 through +1. Other picture and audio targets are limited to 0 through 1 in this release. RGB B writes, direct absolute picture writes, and serial geometry control remain unresolved. Other Sony PVM models require their own testing. See the [known limitations](docs/known-limitations.md), [compatibility and Sony references](docs/compatibility.md), and [research notes](docs/research-notes.md).
+On the PVM-1953MD, chroma, phase, aperture, contrast and volume accept only 0 to 1, and brightness accepts -20 to +1. **These are placeholders**: they are the values that were tried, not the monitor's range. See [known limitations](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/known-limitations.md).
 
-- [Serial framing and replies](docs/protocol.md)
-- [Command reference](docs/command-reference.md)
-- [Picture and audio register behavior](docs/picture-controls.md)
-- [Evidence index and confidence labels](research/evidence-index.md)
-- [Contributing and running offline tests](CONTRIBUTING.md)
+## Documentation
 
-The original library and project documentation are MIT-licensed. The [research archive](research/README.md) records the provenance and separate rights status of the supplied evidence. Sony and Trinitron are Sony trademarks. This is an independent project.
+- [Hardware setup](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/hardware-setup.md)
+- [Python API](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/api.md)
+- [Models, sources and differences](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/compatibility.md)
+- [Test a model and report the result](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md)
+- [Add a model](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/adding-a-model.md)
+- [Serial protocol](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/protocol.md)
+- [Known limitations](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/known-limitations.md)
+- [Contributing](https://github.com/zeroinfinity2/pvm-serial/blob/main/CONTRIBUTING.md) and [changelog](https://github.com/zeroinfinity2/pvm-serial/blob/main/CHANGELOG.md)
+
+The library and its documentation are under the MIT license. The [research archive](https://github.com/zeroinfinity2/pvm-serial/blob/main/research/README.md) states the origin and rights of the PVM-1953MD captures. Sony and Trinitron are trademarks of Sony. This project isn't connected to Sony.

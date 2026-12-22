@@ -1,6 +1,6 @@
-# Evidence index
+# PVM-1953MD evidence index
 
-Classification describes each claim, with physical verification scoped to the original test conditions.
+This index covers the PVM-1953MD only. Classification describes each claim, with physical verification scoped to the original test conditions.
 
 | Label | Meaning |
 | --- | --- |
@@ -31,11 +31,11 @@ Classification describes each claim, with physical verification scoped to the or
 | Brightness ±20 encodings | Hardware verified | [Large brightness steps](captures/pvm_brightness_large_step_test_20261216_150144.json), from 0 to −20 and back. |
 | Chroma, phase, aperture and contrast ±1 | Hardware verified | [Contrast discovery](captures/pvm_contrast_test_20261216_150428.json) and [picture controls run](captures/pvm_picture_controls_test_20261216_150709.json). Contrast initially moved when the script expected aperture, then was confirmed and restored. |
 | Volume ±1 | Hardware verified | [ACK for +1](captures/pvm_picture_controls_test_20261216_150709.json), then [OSD and serial +1 followed by −1 and restoration to 0](captures/pvm_volume_restore_20261216_151323.json). |
-| Integer encoding formula and write envelope | Inferred | Tested encodings support the integer formula at ±1 and ±20. The [full range and fractional limits](../docs/picture-controls.md) require further experiments. |
+| Integer encoding formula and write envelope | Inferred | Tested encodings support the integer formula at ±1 and ±20. The [full range and fractional limits](../docs/models/pvm-1953md-picture.md) require further experiments. |
 | `41` sets preset values on a related model | Documented on a related model | [PVM-14M2MDU interface manual, printed page 9](https://consolemods.org/wiki/images/2/20/PVM-14M2MDU.11E.pdf#page=9). |
 | `41` on the PVM-1953MD | Unresolved | [NAK](captures/pvm_brightness_test_20261216_143118.json), [ACK with no change at 0](captures/pvm_absolute_brightness_test_20261216_151514.json) and [ACK with no change at +1](captures/pvm_absolute_zero_test_20261216_151709.json). |
 | Local brightness and serial brightness can diverge | Partially verified | [Serial recheck](captures/pvm_brightness_recheck_20261216_145133.json) and [subsequent +1](captures/pvm_brightness_step_test_20261216_145336.json). Internal firmware architecture remains unresolved. |
-| Additional inquiries | Experimental | [Original probe](captures/pvm_probe_20261212_213238.json) and [geometry run](captures/pvm_geometry_probe_20261216_135224.json) preserve raw bytes. See the [inquiry table](../docs/command-reference.md#experimental-inquiries). |
+| Additional inquiries | Experimental | [Original probe](captures/pvm_probe_20261212_213238.json) and [geometry run](captures/pvm_geometry_probe_20261216_135224.json) preserve raw bytes. See the [inquiry table](../docs/models/pvm-1953md.md#experimental-inquiries). |
 | Geometry lookup and passive output | Unresolved | [REMOTE & LOCAL](captures/pvm_geometry_probe_20261216_135224.json), [LOCAL](captures/pvm_geometry_probe_20261216_135902.json), [completed passive trial](captures/pvm_passive_geometry_capture_20261216_152138.json) and [incomplete passive trial](captures/pvm_passive_geometry_capture_20261216_152056.json). No correlated reply change in the tested inquiries and no observed spontaneous bytes. |
 
 All capture families requested for this release are represented. The archive contains an initial `pvm_probe_20261212_213238.json` capture, with no corresponding standalone `pvm_probe.py` available. The original model-specific programmer's manual is also missing. Contributions of either would improve reproducibility.
