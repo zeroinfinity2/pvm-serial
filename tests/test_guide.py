@@ -27,6 +27,16 @@ FAMILIES = {"PVM-1953MD": "PVM-1953MD", "PVM-1353MD": "PVM-1953MD", "PVM-20M2MDE
 FORBIDDEN = (0x31, 0x40, 0x45, 0x4D, 0x4E)  # Degauss's selector, white balance, save, landing or V hold, reset.
 
 
+class Clock:
+    """Simulated time, so that a slow computer can't look like a silent monitor."""
+
+    now = 0.0
+
+    @classmethod
+    def wait(cls, seconds):
+        cls.now += seconds
+
+
 class Pretend:
     """A monitor of one family that keeps its state, and can fail at one packet."""
 
@@ -58,6 +68,8 @@ class Pretend:
         self.rx = b""
 
     def read(self, size, timeout):
+        if not self.rx:
+            Clock.wait(timeout)
         data, self.rx = self.rx[:size], self.rx[size:]
         return data
 
@@ -176,7 +188,7 @@ def drive(guide, answers=None, *, interrupt_at=None):
 
 
 def start(monitor, name="PVM-1953MD", port=PORT):
-    return Guide(name, port, timeout=0.004, connect=lambda *settings: monitor, ports=lambda: [(PORT, "USB serial")])
+    return Guide(name, port, connect=lambda *settings: monitor, ports=lambda: [(PORT, "USB serial")])
 
 
 def kinds(shown):
@@ -189,8 +201,10 @@ def step(shown, kind):
 
 class GuideTests(unittest.TestCase):
     def setUp(self):
-        for target, name, value in ((probe, "REPLY_SECONDS", 0.004), (probe, "PAUSE_SECONDS", 0),
-                                    (driver, "sleep", lambda seconds: None)):
+        for target, name, value in (
+            (driver, "monotonic", lambda: Clock.now), (probe, "monotonic", lambda: Clock.now),
+            (steps, "monotonic", lambda: Clock.now), (driver, "sleep", Clock.wait), (probe, "sleep", Clock.wait),
+        ):
             item = patch.object(target, name, value)
             item.start()
             self.addCleanup(item.stop)
@@ -565,7 +579,7 @@ def guide_text(files):
     return next(text for name, text in files.items() if name.endswith(".txt"))
 
 
-class GateTests(unittest.TestCase):
+class GateTests(GuideTests):
     def test_it_passes_only_what_was_declared_or_approved(self):
         model = BUILT_IN["PVM-1953MD"].model
         ask, change, other = (steps.packet(model, bytes.fromhex(text)) for text in ("6E", "29 35", "2A 35"))
@@ -588,7 +602,7 @@ class GateTests(unittest.TestCase):
         model = BUILT_IN["PVM-1953MD"].model
         gate = Gate(monitor, model, [steps.packet(model, b"\x6d\x80")], [], 0)
         gate.approve((steps.packet(model, bytes.fromhex("29 35")),))
-        with BUILT_IN["PVM-1953MD"](transport=gate, timeout=0.004) as connected:
+        with BUILT_IN["PVM-1953MD"](transport=gate) as connected:
             with self.assertRaises(driver.UncertainWriteError):
                 connected.set_tally(True)
         self.assertEqual(len(monitor.requests), 1)
@@ -652,7 +666,7 @@ class TerminalTests(GuideTests):
             return answer
 
         guide = lambda *args, **options: Guide(  # noqa: E731
-            *args, **{**options, "timeout": 0.004}, connect=lambda *settings: monitor, ports=lambda: [(PORT, "USB")])
+            *args, **options, connect=lambda *settings: monitor, ports=lambda: [(PORT, "USB")])
         with patch.object(cli, "Guide", guide), patch("builtins.input", ask), contextlib.redirect_stdout(
                 output), contextlib.redirect_stderr(output):
             try:
