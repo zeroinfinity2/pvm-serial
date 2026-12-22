@@ -1,15 +1,16 @@
-"""Read the current serial state without changing the monitor."""
+"""Read a monitor's serial state without changing it."""
 
 import argparse
 
-from sony_pvm import PVM1953MD
+import pvm_serial
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("port", help="Serial device path")
+    parser.add_argument("model", help="Model name, such as PVM-1953MD")
+    parser.add_argument("port", help="Serial device")
     args = parser.parse_args()
-    with PVM1953MD(args.port) as monitor:
+    with pvm_serial.model(args.model)(args.port) as monitor:
         print(monitor.get_status())
         print(monitor.get_picture_settings())
 

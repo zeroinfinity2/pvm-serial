@@ -1,4 +1,4 @@
-"""Binary framing for monitor address 41 and controller address 01."""
+"""Sony's binary framing. The addresses belong to the model."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from .exceptions import ChecksumError, ProtocolError
 
 STX = 0x02
-MONITOR = 0x01
-CONTROLLER = 0x41
+ACK = 0x04
+NAK = 0x05
 
 
 def checksum(length_and_payload: bytes) -> int:

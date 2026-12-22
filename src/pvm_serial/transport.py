@@ -1,9 +1,10 @@
-"""Serial I/O with the verified port settings and an offline test seam."""
+"""Serial I/O with a model's port settings and an offline test seam."""
 
 from __future__ import annotations
 
 from typing import Protocol
 
+from .declaration import SerialSettings
 from .exceptions import TransportError
 
 READ_POLL_SECONDS = 0.02
@@ -16,12 +17,14 @@ class Transport(Protocol):
     def close(self) -> None: ...
     def write(self, data: bytes) -> None: ...
     def read(self, size: int, timeout: float) -> bytes: ...
+    def flush(self) -> None: ...  # Drop unread input. Only Monitor.flush() and the probe use it.
 
 
 class SerialTransport:
-    def __init__(self, port: str, write_timeout: float) -> None:
+    def __init__(self, port: str, write_timeout: float, settings: SerialSettings) -> None:
         self.port = port
         self.write_timeout = write_timeout
+        self.settings = settings
         self._serial = None
 
     def open(self) -> None:
@@ -32,10 +35,10 @@ class SerialTransport:
         connection = None
         try:
             connection = serial.Serial(
-                baudrate=9600,
-                bytesize=serial.EIGHTBITS,
-                parity=serial.PARITY_EVEN,
-                stopbits=serial.STOPBITS_ONE,
+                baudrate=self.settings.baudrate,
+                bytesize=self.settings.bytesize,
+                parity=self.settings.parity,
+                stopbits=self.settings.stopbits,
                 xonxoff=False,
                 rtscts=False,
                 dsrdtr=False,
@@ -83,3 +86,11 @@ class SerialTransport:
             return self._serial.read(size)
         except OSError as exc:
             raise TransportError("Serial read failed") from exc
+
+    def flush(self) -> None:
+        if self._serial is None:
+            raise TransportError("Serial port is closed")
+        try:
+            self._serial.reset_input_buffer()
+        except OSError as exc:
+            raise TransportError("Serial flush failed") from exc

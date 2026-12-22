@@ -8,15 +8,16 @@ from collections import deque
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from sony_pvm import (
-    ChecksumError, Input, NegativeAcknowledgement, PictureControl, ProtocolError, PVM1953MD,
-    RemoteMode, ResponseTimeout, ScanMode, SignalType, SyncMode, TransportError,
-    UncertainWriteError, UnexpectedResponse, UnsupportedValue, VerificationError,
+from pvm_serial import (
+    ChecksumError, NegativeAcknowledgement, PictureControl, ProtocolError, ResponseTimeout, ScanMode, SignalType,
+    SyncMode, TransportError, UncertainWriteError, UnexpectedResponse, UnsupportedValue, UnverifiedWrite,
+    VerificationError,
 )
-from sony_pvm.commands import relative_write
-from sony_pvm.diagnostics import ExperimentalInquiry, inquire
-from sony_pvm.protocol import FrameReader, build_frame, checksum, parse_frame
-from sony_pvm.transport import SerialTransport
+from pvm_serial.models.pvm_1953md import (
+    ExperimentalInquiry, Input, MODEL, PVM1953MD, RemoteMode, inquire, relative_write,
+)
+from pvm_serial.protocol import FrameReader, build_frame, checksum, parse_frame
+from pvm_serial.transport import SerialTransport
 
 CAPTURES = Path(__file__).resolve().parents[1] / "research" / "captures"
 NEUTRAL = bytes.fromhex("01 08 00 08 00 08 00 00 00 08 00 00 00")
@@ -46,6 +47,9 @@ class SimulatedMonitor:
 
     def close(self):
         self.opened = False
+
+    def flush(self):
+        self.rx.clear()
 
     def read(self, size, timeout):
         if not self.rx:
@@ -263,6 +267,39 @@ class DriverTests(unittest.TestCase):
             self.client.set_rgb_a_configuration(SignalType.RGB, SyncMode.INTERNAL)
         self.assertEqual(self.fake.requests, [b"\x6d\x10"])
 
+    def test_whole_rgb_byte_is_written_once_and_read_back(self):
+        for raw in (0x65, 0x6A, 0x69):
+            self.fake.requests.clear()
+            change = self.client.set_rgb_configuration(raw)
+            self.assertEqual((change.requested, change.serially_reported.value), (raw, raw))
+            self.assertEqual(self.fake.requests, [bytes((0x2F, raw)), b"\x6d\x10"])
+        self.fake.requests.clear()
+        for raw in set(range(256)) - {0x65, 0x69, 0x6A}:
+            with self.assertRaises(UnverifiedWrite):
+                self.client.set_rgb_configuration(raw)
+        for raw in (-1, 256, True, "69", None):
+            with self.assertRaises(UnsupportedValue):
+                self.client.set_rgb_configuration(raw)
+        self.assertEqual(self.fake.requests, [])
+
+        allowed = PVM1953MD(transport=self.fake, timeout=0.02, allow_unverified={"rgb"}).open()
+        self.assertEqual(allowed.set_rgb_configuration(0x55).serially_reported.value, 0x55)
+
+    def test_flush_drops_a_late_reply(self):
+        self.fake.rx.extend(reply(0x7E, b"\x22"))
+        self.client.flush()
+        self.assertEqual(self.client.get_remote_status().value.code, 0x12)
+        self.client.close()
+        with self.assertRaises(TransportError):
+            self.client.flush()
+
+    def test_nak_reasons(self):
+        for code, reasons in {0x00: (), 0x01: ("undefined message",), 0x84: ("timeout", "checksum")}.items():
+            self.fake.replies.append(reply(0x05, bytes((code,))))
+            with self.assertRaises(NegativeAcknowledgement) as error:
+                self.client.get_input()
+            self.assertEqual(error.exception.reasons, reasons)
+
     def test_picture_decode_neutral_signed_and_unaligned(self):
         picture = self.client.get_picture_settings().value
         self.assertEqual(picture.chroma.raw, 0x0800)
@@ -393,7 +430,7 @@ class SerialTransportTests(unittest.TestCase):
 
         connection = Mock()
         connection.write.return_value = 2
-        transport = SerialTransport("test-port", 0.5)
+        transport = SerialTransport("test-port", 0.5, MODEL.serial)
         with patch("serial.Serial", return_value=connection) as create:
             transport.open()
         create.assert_called_once_with(
@@ -406,5 +443,13 @@ class SerialTransportTests(unittest.TestCase):
         connection.reset_input_buffer.assert_called_once_with()
         with self.assertRaises(TransportError):
             transport.write(b"123")
+        connection.reset_input_buffer.reset_mock()
+        transport.flush()
+        connection.reset_input_buffer.assert_called_once_with()
+        connection.reset_input_buffer.side_effect = OSError
+        with self.assertRaises(TransportError):
+            transport.flush()
         transport.close()
         connection.close.assert_called_once_with()
+        with self.assertRaises(TransportError):
+            transport.flush()

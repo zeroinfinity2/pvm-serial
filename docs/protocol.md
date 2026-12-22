@@ -1,36 +1,58 @@
 # Serial protocol
 
-All byte values in this document are hexadecimal. The [hardware experiments](../research/evidence-index.md) used 9600 baud, eight data bits, even parity and one stop bit. Software, RTS/CTS and DSR/DTR flow control were disabled. Host RTS was asserted separately.
+All byte values here are hexadecimal. The models in this library share one frame format. Addresses, commands and data belong to each model.
 
 ## Frame
 
 ```text
-Request   02 LENGTH 01 41 COMMAND [DATA...]  CHECKSUM
-Response  02 LENGTH 41 01 RESPONSE [DATA...] CHECKSUM
+Request   02 LENGTH MONITOR CONTROLLER COMMAND [DATA...] CHECKSUM
+Reply     02 LENGTH CONTROLLER MONITOR COMMAND [DATA...] CHECKSUM
 ```
 
-The payload begins with destination and source addresses and ends at the command or final data byte. The monitor address is `01` and the host address is `41`. The length byte counts the payload, with a minimum of three. Total transmitted length is `LENGTH + 3`. A checksum makes the sum of all bytes from LENGTH through CHECKSUM equal to zero modulo 256.
+LENGTH counts the bytes from the first address to the last data byte, so it is at least 3. CHECKSUM makes the sum of all bytes from LENGTH to CHECKSUM zero modulo 256.
 
-```python
-checksum = (-sum(length_and_payload)) & 0xFF
-```
+| | PVM-1953MD | M2MD family | PVM-20M7MDE |
+| --- | --- | --- | --- |
+| Monitor address | `01`, recorded | `01`, p. 3 | `02`, p. 4 |
+| Controller address | `41`, recorded | `41` to `7F`, p. 3 | `41` to `7F`, p. 4 |
+| Serial settings | 9600 baud, 8E1, recorded | 9600 baud, 8E1, p. 2 | 9600 baud, 8E1, p. 3 |
 
-Recorded packets
+The library always uses the controller address `41`. Page numbers are those of [Sony's manuals](compatibility.md#sources).
 
-| Meaning | Direction | Wire bytes |
+## Replies
+
+| Command | Meaning |
+| --- | --- |
+| `04` | ACK: the monitor accepted a write |
+| `05` | NAK, with one error byte |
+| The request's command plus `10` | The answer to an inquiry |
+
+Sony's two manuals give the bits of the NAK byte the same names (M2MD p. 15, PVM-20M7MDE p. 12):
+
+| Bit | `80` | `40` | `20` | `10` | `04` | `01` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Meaning | Timeout | Framing | Overrun | Parity | Checksum | Undefined message |
+
+The PVM-20M7MDE sends NAK `00` for everything except the remote status inquiry while it is in LOCAL (p. 12). The PVM-1953MD has sent `00` and `01`. What `00` means there isn't known.
+
+Both manuals ask the controller to send one message at a time, to leave less than 10 ms between bytes, and to wait more than 10 ms after a NAK. The library waits 20 ms after a NAK from those models.
+
+## Recorded packets
+
+From the PVM-1953MD:
+
+| Meaning | Direction | Bytes |
 | --- | --- | --- |
-| Remote inquiry | TX | `02 03 01 41 6E 4D` |
-| REMOTE & LOCAL | RX | `02 04 41 01 7E 12 2A` |
-| ACK | RX | `02 03 41 01 04 B7` |
-| NAK with error byte `01` | RX | `02 04 41 01 05 01 B4` |
-| NAK with error byte `00` | RX | `02 04 41 01 05 00 B5` |
+| Remote status inquiry | Sent | `02 03 01 41 6E 4D` |
+| Remote status `12` | Received | `02 04 41 01 7E 12 2A` |
+| ACK | Received | `02 03 41 01 04 B7` |
+| NAK `01` | Received | `02 04 41 01 05 01 B4` |
+| NAK `00` | Received | `02 04 41 01 05 00 B5` |
 
-Sources for the recorded packets include the [switch test](../research/captures/pvm_switch_test_20261212_215802.json), [brightness test](../research/captures/pvm_brightness_test_20261216_143118.json) and [picture controls test](../research/captures/pvm_picture_controls_test_20261216_150709.json).
+They come from the [switch test](../research/captures/pvm_switch_test_20261212_215802.json), the [brightness test](../research/captures/pvm_brightness_test_20261216_143118.json) and the [picture controls test](../research/captures/pvm_picture_controls_test_20261216_150709.json).
 
-## Transaction handling
+## What the library checks
 
-The driver checks lengths, checksums, addresses, reply command and known selectors or data lengths. It handles fragmented frames and discards mismatches within the response deadline. A byte equal to STX can occur inside a payload. The parser uses the declared length and checksum to identify frames.
+The library checks the length, checksum, addresses, reply command and data shape of every reply. It accepts frames in pieces, and skips noise and wrong frames until the reply timeout. A byte `02` can occur inside a frame, so the reader relies on the length and checksum.
 
-ACK has command `04` with no data. NAK has command `05` and one error byte. The driver preserves the error byte, including `00`. ACK and NAK carry no request ID. Operate one controller per physical port and keep requests sequential. A delayed response to an identical command can be indistinguishable from a fresh one.
-
-After an uncertain write the driver issues a read-only inquiry. It confirms success only if that readback agrees with the expected state. A relative write is never resent automatically. See [state and errors](api.md#state-and-errors).
+ACK and NAK don't say which request they answer. Use one controller for each port. A late reply to an earlier, identical inquiry can't be told from a new one.

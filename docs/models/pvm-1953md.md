@@ -1,6 +1,10 @@
-# Command reference
+# PVM-1953MD
 
-Payloads below omit STX, length, addresses and checksum. Confidence applies to the specific observation described. See the [evidence index](../research/evidence-index.md) for the underlying experiments.
+**Verified on hardware**, on one monitor. The [evidence index](../../research/evidence-index.md) links each claim to its experiment. The picture and audio registers have [their own page](pvm-1953md-picture.md), and so do the [research notes](pvm-1953md-research.md).
+
+The payloads below leave out STX, length, addresses and checksum. A confidence label applies to the observation next to it.
+
+This model has no commands that safe mode guards. Only what was tried here is offered. Sony's manual for the related [M2MD family](m2md.md) describes more, but nobody has tried it on a PVM-1953MD.
 
 ## Input
 
@@ -27,6 +31,8 @@ Payloads below omit STX, length, addresses and checksum. Confidence applies to t
 
 `6E` → `7E CODE`. The operator's REMOTE & LOCAL test returned `12`. The LOCAL test returned `22`. Other codes are returned as raw integers with no mapped mode. The driver's remote status function is read-only.
 
+The library names `12` REMOTE_AND_LOCAL, after the menu setting in that test. Sony's manuals for [related models](../compatibility.md#how-the-models-differ) read `12` as remote control over the serial port, and one of them has a separate code, `32`, for remote and local.
+
 ## RGB and component configuration
 
 `6D 10` → `7D 10 XX`. Write with `2F XX`.
@@ -48,13 +54,15 @@ Signal `01` means RGB and `10` means component. Sync `01` means internal and `10
 
 **Hardware verified** transitions link RGB/internal ↔ component/internal ↔ component/external on A. The driver changes one A field per write, checks the full configuration byte, and preserves the upper nibble. RGB B fields are **Partially verified** at the captured baseline. Independent changes to RGB B and RGB/external on A are **Unresolved**.
 
+`set_rgb_a_configuration()` does that. `set_rgb_configuration()` writes the whole byte in one step and reads it back. Only `65`, `69` and `6A` are verified. Every other byte needs `allow_unverified={"rgb"}`.
+
 ## Picture and audio
 
-`62 01` → `72 01 <six words>`. `47 SELECTOR HIGH LOW` adjusts one parameter relatively. See [picture and audio](picture-controls.md) for offsets, encodings and bounds.
+`62 01` → `72 01 <six words>`. `47 SELECTOR HIGH LOW` adjusts one parameter relatively. See [picture and audio](pvm-1953md-picture.md) for offsets, encodings and bounds.
 
 ## Experimental inquiries
 
-These response bytes are **Serial readback verified** in the [REMOTE & LOCAL geometry run](../research/captures/pvm_geometry_probe_20261216_135224.json). The full semantics of the blocks are **Unresolved**. The separate read-only diagnostic interface exposes raw frames.
+These response bytes are **Serial readback verified** in the [REMOTE & LOCAL geometry run](../../research/captures/pvm_geometry_probe_20261216_135224.json). The full semantics of the blocks are **Unresolved**. `monitor.inquire()` and the command line's `diagnostic` return the raw frames.
 
 | Request | Reply command | Observed data |
 | --- | --- | --- |
@@ -67,4 +75,4 @@ These response bytes are **Serial readback verified** in the [REMOTE & LOCAL geo
 | `6D 11` | `7D` | `11 11 69` |
 | `6D FF` | `7D` | `9F 11 41 11 69 00` |
 
-A `6D FF` inquiry once returned a valid NAK with error byte `00`. The subsequent [volume restoration](../research/captures/pvm_volume_restore_20261216_151323.json) obtained normal replies. The cause is **Unresolved**. [NAK capture](../research/captures/pvm_picture_controls_test_20261216_150709.json)
+A `6D FF` inquiry once returned a valid NAK with error byte `00`. The subsequent [volume restoration](../../research/captures/pvm_volume_restore_20261216_151323.json) obtained normal replies. The cause is **Unresolved**. [NAK capture](../../research/captures/pvm_picture_controls_test_20261216_150709.json)

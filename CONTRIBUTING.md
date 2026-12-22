@@ -1,6 +1,14 @@
 # Contributing
 
-Use Python 3.11 or later. Run the offline suite from an isolated environment.
+You can help in three ways:
+
+- [Test a model](docs/testing-a-model.md) and report what happened. A failure is useful too.
+- [Add a model](docs/adding-a-model.md).
+- [Report a bug](https://github.com/zeroinfinity2/pvm-serial/issues/new?template=bug.yml).
+
+## Set up
+
+Use Python 3.11 or later in its own environment.
 
 ```sh
 python -m pip install -e .
@@ -10,8 +18,16 @@ python -m build
 python -m twine check dist/*
 ```
 
-The tests require no serial device or connected monitor. Keep observed packets distinguishable from generated test data. Associate each protocol change with a production unit test or simulator test and link new hardware findings in the [evidence index](research/evidence-index.md).
+The tests need no serial port and no monitor.
 
-For hardware evidence, record the exact monitor model, adapter and cable type, serial configuration, remote mode, input and signal type, before and after bytes, physical observations and restoration outcome. Sanitize machine paths, unit or adapter identifiers and operator information. Preserve successful, ambiguous and failed runs. Avoid combining multiple independent variables in a single experiment.
+`tests/golden_0_1_0.json` and `tests/golden_cli_0_1_0.json` hold the PVM-1953MD's behavior in version 0.1.0, recorded from that version. Don't edit them to make a test pass.
 
-The historical scripts are research artifacts. Review their behavior before connecting hardware. See the [hardware safety guidance](docs/hardware-setup.md).
+## Evidence
+
+- Say where each command comes from: a capture, or a document's number and page. Never raise an operation's evidence because a similar model works that way.
+- For a hardware test, record the exact model, adapter, cable, serial settings, remote mode, input, signal, the bytes before and after, what you saw, and whether you could set it back. Change one thing at a time. Keep failed and unclear runs too.
+- Remove machine paths, port names, serial numbers and names of people.
+- Link PVM-1953MD captures in the [evidence index](research/evidence-index.md).
+- Don't add Sony's documents, pictures of them, or their text.
+
+The scripts in `research/` are old experiments. Read one before you run it with a monitor connected, and see the [hardware safety guidance](docs/hardware-setup.md).

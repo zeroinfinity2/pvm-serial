@@ -1,6 +1,6 @@
-# Research archive
+# PVM-1953MD research archive
 
-The source is the operator-supplied `pvm-test.zip`. The public archive carries 28 JSON captures and 20 source experiment scripts. Where present, the serial device identifier was replaced with `<redacted-serial-port>`. Filenames, observation text, packet bytes, timestamps and experiment outcomes were preserved. Files without device paths are byte-for-byte copies. The original ZIP was preserved separately. Its virtual environment, Python caches and operating system metadata were excluded.
+This is the evidence for the PVM-1953MD, the one model that was tested on hardware. The source is the operator-supplied `pvm-test.zip`. The public archive carries 28 JSON captures and 20 source experiment scripts. Where present, the serial device identifier was replaced with `<redacted-serial-port>`. Filenames, observation text, packet bytes, timestamps and experiment outcomes were preserved. Files without device paths are byte-for-byte copies. The original ZIP was preserved separately. Its virtual environment, Python caches and operating system metadata were excluded.
 
 The [manifest](manifest.json) records the original and shipped SHA-256 hashes and the number of device path substitutions in each file. The [evidence index](evidence-index.md) connects claims to their experiments and identifies limitations.
 
