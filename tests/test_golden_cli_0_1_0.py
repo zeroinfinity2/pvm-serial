@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sony_pvm import PVM1953MD, cli
+from sony_pvm import cli
 from sony_pvm import client as driver
 from test_golden_0_1_0 import Monitor
 
@@ -35,13 +35,12 @@ def run(arguments, *, port=True, **state):
     monitor = Monitor(**state)
     stdout, stderr = io.StringIO(), io.StringIO()
 
-    def connect(name, **options):
+    def transport(name, *settings):
         if name != "virtual":
             raise AssertionError("The port was not passed on")
-        return PVM1953MD(transport=monitor, **options)
+        return monitor
 
-    connect.capabilities = PVM1953MD.capabilities
-    with patch.object(cli, "PVM1953MD", connect), patch.object(driver, "monotonic", lambda: monitor.now), (
+    with patch.object(driver, "SerialTransport", transport), patch.object(driver, "monotonic", lambda: monitor.now), (
         contextlib.redirect_stdout(stdout)
     ), contextlib.redirect_stderr(stderr):
         try:

@@ -25,7 +25,6 @@ from sony_pvm import client as driver
 from sony_pvm import exceptions as errors
 from sony_pvm.diagnostics import ExperimentalInquiry, inquire
 from sony_pvm.protocol import FrameReader, build_frame
-from sony_pvm.transport import SerialTransport
 
 TESTS = Path(__file__).resolve().parent
 GOLDEN = TESTS / "golden_0_1_0.json"
@@ -207,6 +206,10 @@ PUBLIC_METHODS = (
     "set_tally", "set_scan_mode", "get_rgb_configuration", "set_rgb_a_configuration", "get_picture_settings",
     "set_picture", "set_chroma", "set_phase", "set_brightness", "set_aperture", "set_contrast", "set_volume",
 )
+ERRORS = (
+    "ChecksumError", "NegativeAcknowledgement", "PVMError", "ProtocolError", "ResponseTimeout", "TransportError",
+    "UncertainWriteError", "UnexpectedResponse", "UnsupportedValue", "VerificationError",
+)
 READ_REPLIES = {
     b"\x60\x01": "get_input", b"\x6e": "get_remote_status", b"\x6d\x80": "get_switches",
     b"\x6d\x10": "get_rgb_configuration", b"\x62\x01": "get_picture_settings",
@@ -215,14 +218,12 @@ READ_REPLIES = {
 
 def interface():
     """Signatures, capabilities, the base classes of the errors, and constructor refusals."""
-    found = {name: [f"{parameter.kind.name} {parameter}".split(":")[0] + (
+    found = {name: {parameter.name: parameter.kind.name + (
                     "" if parameter.default is parameter.empty else f" = {parameter.default!r}")
-                    for parameter in inspect.signature(getattr(PVM1953MD, name)).parameters.values()]
+                    for parameter in inspect.signature(getattr(PVM1953MD, name)).parameters.values()}
              for name in PUBLIC_METHODS}
     found["capabilities"] = encode(PVM1953MD.capabilities)
-    found["errors"] = {name: [base.__name__ for base in kind.__mro__[1:-1]]
-                       for name, kind in sorted(vars(errors).items())
-                       if isinstance(kind, type) and issubclass(kind, PVMError)}
+    found["errors"] = {name: [base.__name__ for base in getattr(errors, name).__mro__[1:-1]] for name in ERRORS}
     for name, options in {
         "no port": {}, "port and transport": {"port": "x", "transport": Monitor()},
         **{f"timeout {value}": {"transport": Monitor(), "timeout": value}
@@ -419,7 +420,7 @@ def serial_port():
         found["options"] = {name: str(value) for name, value in sorted(create.call_args.kwargs.items())}
         found["positional"] = len(create.call_args.args)
     found["events"] = events
-    closed = SerialTransport("test-port", 0.5)
+    closed = PVM1953MD("test-port", write_timeout=0.5)._transport
     found["closed write"] = attempt(lambda: closed.write(b"1"))
     found["closed read"] = attempt(lambda: closed.read(1, 0.5))
     for name in ("open", "write", "read", "close"):
@@ -428,7 +429,7 @@ def serial_port():
         broken.read.return_value = b"\x02"
         getattr(broken, name).side_effect = OSError("simulated")
         with patch("serial.Serial", return_value=broken):
-            transport = SerialTransport("test-port", 0.5)
+            transport = PVM1953MD("test-port", write_timeout=0.5)._transport
             found[f"{name} failure"] = [attempt(step) for step in (
                 transport.open, lambda: transport.write(b"1"), lambda: transport.read(1, 0.5), transport.close)]
             found[f"{name} failure closes"] = broken.mock_calls.count(call.close())
@@ -495,6 +496,13 @@ class GoldenTests(unittest.TestCase):
 def _compare(section):
     def test(self):
         found = json.loads(json.dumps(section()))
+        if section is interface:
+            # A later version may add optional keywords.
+            for name in PUBLIC_METHODS:
+                recorded = self.golden["interface"][name]
+                added = {key: kind for key, kind in found[name].items() if key not in recorded}
+                self.assertTrue(all(kind.startswith("KEYWORD_ONLY = ") for kind in added.values()), added)
+                found[name] = {key: kind for key, kind in found[name].items() if key in recorded}
         self.assertEqual(list(found), list(self.golden[section.__name__]))
         for name, expected in self.golden[section.__name__].items():
             with self.subTest(name):
