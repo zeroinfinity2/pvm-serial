@@ -20,7 +20,7 @@ python -m twine check dist/*
 
 The tests need no serial port and no monitor.
 
-`tests/golden_0_1_0.json` and `tests/golden_cli_0_1_0.json` hold the PVM-1953MD's behavior in version 0.1.0, recorded from that version. Don't edit them to make a test pass.
+`tests/golden_0_1_0.json` and `tests/golden_cli_0_1_0.json` hold the PVM-1953MD's behavior in version 0.1.0, recorded from that version. Don't edit them to make a test pass. The picture limits have been widened since, so those tests put 0.1.0's limits back first.
 
 ## Evidence
 

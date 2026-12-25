@@ -69,6 +69,7 @@ with PVMEXAMPLE("/dev/ttyUSB0", allow_unverified={"input"}) as monitor:
 | `inputs` | An enum. Each value is the code that the `input` read reports |
 | `scan_modes` | The `ScanMode` values that the monitor has |
 | `picture` | The `PictureLimits` of each `PictureControl`. Give `max_step` for relative steps, or None if the monitor takes the value itself |
+| `picture_across_zero` | The controls that may go from below zero to above it, or back, in one relative step. The others stop at zero on the way |
 | `diagnostics` | An enum of inquiries whose replies nobody can decode yet |
 | `pause_after_nak` | Seconds to wait after a NAK, if the source asks for it |
 

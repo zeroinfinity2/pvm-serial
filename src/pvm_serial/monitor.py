@@ -380,6 +380,7 @@ class Monitor:
                 f"{control.value} target must be an integer in [{limits.minimum}, {limits.maximum}]",
             )
         encode = self._encoder("picture", control)
+        across_zero = control in self.model.picture_across_zero
         with self._lock:
             state = read_steps()
             current = state.value
@@ -387,7 +388,7 @@ class Monitor:
                 raise UnsupportedValue(f"{control.value} starting value is outside the tested envelope")
             acknowledgements = True
             while current != target:
-                waypoint = 0 if current * target < 0 else target
+                waypoint = 0 if current * target < 0 and not across_zero else target
                 delta = max(-limits.max_step, min(limits.max_step, waypoint - current))
                 state, acknowledged = self._change(
                     encode(control, delta), target, current + delta, read_steps,

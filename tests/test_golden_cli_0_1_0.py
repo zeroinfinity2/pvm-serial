@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 from pvm_serial import cli
 from pvm_serial import monitor as driver
-from test_golden_0_1_0 import Monitor
+from test_golden_0_1_0 import Monitor, use_limits_of_0_1_0
 
 PROGRAM = "pvm-serial"
 OPTIONS = ("--model", "PVM-1953MD")  # What a later version needs before the 0.1.0 arguments.
@@ -73,6 +73,9 @@ def cases():
 
 class GoldenCliTests(unittest.TestCase):
     maxDiff = 4000
+
+    def setUp(self):
+        use_limits_of_0_1_0(self)
 
     def test_cases(self):
         golden = json.loads(GOLDEN.read_text(encoding="utf-8"))

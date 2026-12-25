@@ -31,7 +31,7 @@ This model has no commands that safe mode guards. Only what was tried here is of
 
 `6E` → `7E CODE`. The operator's REMOTE & LOCAL test returned `12`. The LOCAL test returned `22`. Other codes are returned as raw integers with no mapped mode. The driver's remote status function is read-only.
 
-The library names `12` REMOTE_AND_LOCAL, after the menu setting in that test. Sony's manuals for [related models](../compatibility.md#how-the-models-differ) read `12` as remote control over the serial port, and one of them has a separate code, `32`, for remote and local.
+The library names `12` REMOTE_AND_LOCAL, after the menu setting in that test. Sony's manuals for [related models](../compatibility.md#how-the-models-differ) read `12` as remote control over the serial port, and one of them has a separate code, `32`, for remote and local. On December 24, 2026, the operator reported that REMOTE ONLY also returns `12`. The front buttons then did nothing, but the monitor's menu still changed the picture and the volume. So `12` doesn't show that nobody can change them at the monitor.
 
 ## RGB and component configuration
 

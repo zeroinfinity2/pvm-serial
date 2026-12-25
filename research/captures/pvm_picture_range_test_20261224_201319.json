@@ -1,0 +1,1223 @@
+{
+ "model": "PVM-1953MD",
+ "date": "2026-12-24",
+ "method": "One relative step of 1 at a time (47, selector, 00 10 or 0F F0). Before each step 6E answered 12 and 62 01 was unchanged. After it 62 01 was read again, and the operator compared the number in the PRESET ADJUST menu. \"asked\" is in steps, \"read\" is the register word in decimal. The operator confirmed that PRESET was ON. Packets were not recorded.",
+ "runs": [
+  {
+   "setting": "volume",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:15:32.291",
+     "asked": 1,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:15:41.904",
+     "asked": 1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:15:42.065",
+     "asked": 2,
+     "read": 32,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:15:52.440",
+     "asked": 2,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:15:52.591",
+     "asked": 3,
+     "read": 48,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:00.063",
+     "asked": 3,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:00.221",
+     "asked": 4,
+     "read": 64,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:15.194",
+     "asked": 4,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:15.354",
+     "asked": 5,
+     "read": 80,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:23.801",
+     "asked": 5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:23.961",
+     "asked": 6,
+     "read": 96,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:29.949",
+     "asked": 6,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:30.103",
+     "asked": 7,
+     "read": 112,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:37.638",
+     "asked": 7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:37.798",
+     "asked": 8,
+     "read": 128,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:44.006",
+     "asked": 8,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:44.164",
+     "asked": 9,
+     "read": 144,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:51.617",
+     "asked": 9,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:16:51.763",
+     "asked": 10,
+     "read": 160,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:16:58.196",
+     "asked": 10,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:17:00.881",
+     "result": "put back",
+     "read": 0,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "brightness",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:17:53.835",
+     "asked": 1,
+     "read": 2064,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:00.242",
+     "asked": 1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:00.394",
+     "asked": 2,
+     "read": 2080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:06.928",
+     "asked": 2,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:07.080",
+     "asked": 3,
+     "read": 2096,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:12.450",
+     "asked": 3,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:12.599",
+     "asked": 4,
+     "read": 2112,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:17.988",
+     "asked": 4,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:18.134",
+     "asked": 5,
+     "read": 2128,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:22.833",
+     "asked": 5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:22.981",
+     "asked": 6,
+     "read": 2144,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:27.573",
+     "asked": 6,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:27.732",
+     "asked": 7,
+     "read": 2160,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:32.116",
+     "asked": 7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:32.275",
+     "asked": 8,
+     "read": 2176,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:37.150",
+     "asked": 8,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:37.298",
+     "asked": 9,
+     "read": 2192,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:42.397",
+     "asked": 9,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:42.545",
+     "asked": 10,
+     "read": 2208,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:47.394",
+     "asked": 10,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:18:47.552",
+     "asked": 11,
+     "read": 2224,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:18:59.885",
+     "asked": 11,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:00.045",
+     "asked": 12,
+     "read": 2240,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:05.627",
+     "asked": 12,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:05.772",
+     "asked": 13,
+     "read": 2256,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:10.057",
+     "asked": 13,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:10.203",
+     "asked": 14,
+     "read": 2272,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:15.657",
+     "asked": 14,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:15.802",
+     "asked": 15,
+     "read": 2288,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:25.116",
+     "asked": 15,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:25.272",
+     "asked": 16,
+     "read": 2304,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:33.446",
+     "asked": 16,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:33.607",
+     "asked": 17,
+     "read": 2320,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:38.386",
+     "asked": 17,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:38.534",
+     "asked": 18,
+     "read": 2336,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:43.283",
+     "asked": 18,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:43.429",
+     "asked": 19,
+     "read": 2352,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:48.208",
+     "asked": 19,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:48.356",
+     "asked": 20,
+     "read": 2368,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:52.398",
+     "asked": 20,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:52.547",
+     "asked": 21,
+     "read": 2384,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:19:57.668",
+     "asked": 21,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:19:57.826",
+     "asked": 22,
+     "read": 2400,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:05.121",
+     "asked": 22,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:05.280",
+     "asked": 23,
+     "read": 2416,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:12.146",
+     "asked": 23,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:12.303",
+     "asked": 24,
+     "read": 2432,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:16.907",
+     "asked": 24,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:17.054",
+     "asked": 25,
+     "read": 2448,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:23.450",
+     "asked": 25,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:23.596",
+     "asked": 26,
+     "read": 2464,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:33.867",
+     "asked": 26,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:34.026",
+     "asked": 27,
+     "read": 2480,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:40.217",
+     "asked": 27,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:40.377",
+     "asked": 28,
+     "read": 2496,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:45.577",
+     "asked": 28,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:45.736",
+     "asked": 29,
+     "read": 2512,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:49.617",
+     "asked": 29,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:49.767",
+     "asked": 30,
+     "read": 2528,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:20:55.757",
+     "asked": 30,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:20:55.910",
+     "asked": 31,
+     "read": 2544,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:02.018",
+     "asked": 31,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:02.165",
+     "asked": 32,
+     "read": 2560,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:06.406",
+     "asked": 32,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:06.564",
+     "asked": 33,
+     "read": 2576,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:11.475",
+     "asked": 33,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:11.635",
+     "asked": 34,
+     "read": 2592,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:15.635",
+     "asked": 34,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:15.794",
+     "asked": 35,
+     "read": 2608,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:20.654",
+     "asked": 35,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:20.801",
+     "asked": 36,
+     "read": 2624,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:25.279",
+     "asked": 36,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:25.440",
+     "asked": 37,
+     "read": 2640,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:29.676",
+     "asked": 37,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:29.823",
+     "asked": 38,
+     "read": 2656,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:34.125",
+     "asked": 38,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:34.270",
+     "asked": 39,
+     "read": 2672,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:38.082",
+     "asked": 39,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:21:38.237",
+     "asked": 40,
+     "read": 2688,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:21:42.639",
+     "asked": 40,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T20:21:50.123",
+     "result": "put back",
+     "read": 2048,
+     "ended": "stopped by you at 40"
+    }
+   ]
+  },
+  {
+   "setting": "contrast",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:23:12.044",
+     "asked": 1,
+     "read": 2064,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:19.053",
+     "asked": 1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:19.210",
+     "asked": 2,
+     "read": 2080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:29.375",
+     "asked": 2,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:29.528",
+     "asked": 3,
+     "read": 2096,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:35.773",
+     "asked": 3,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:35.927",
+     "asked": 4,
+     "read": 2112,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:42.299",
+     "asked": 4,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:42.454",
+     "asked": 5,
+     "read": 2128,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:47.803",
+     "asked": 5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:47.957",
+     "asked": 6,
+     "read": 2144,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:54.033",
+     "asked": 6,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:54.179",
+     "asked": 7,
+     "read": 2160,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:23:58.638",
+     "asked": 7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:23:58.786",
+     "asked": 8,
+     "read": 2176,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:02.672",
+     "asked": 8,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:02.818",
+     "asked": 9,
+     "read": 2192,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:06.450",
+     "asked": 9,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:06.609",
+     "asked": 10,
+     "read": 2208,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:10.071",
+     "asked": 10,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:10.224",
+     "asked": 11,
+     "read": 2224,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:13.533",
+     "asked": 11,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:13.679",
+     "asked": 12,
+     "read": 2240,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:15.860",
+     "asked": 12,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:16.015",
+     "asked": 13,
+     "read": 2256,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:17.928",
+     "asked": 13,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:18.079",
+     "asked": 14,
+     "read": 2272,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:21.910",
+     "asked": 14,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:22.062",
+     "asked": 15,
+     "read": 2288,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:24.387",
+     "asked": 15,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:24.541",
+     "asked": 16,
+     "read": 2304,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:26.510",
+     "asked": 16,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:26.669",
+     "asked": 17,
+     "read": 2320,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:31.028",
+     "asked": 17,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:31.180",
+     "asked": 18,
+     "read": 2336,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:33.569",
+     "asked": 18,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:33.723",
+     "asked": 19,
+     "read": 2352,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:36.012",
+     "asked": 19,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:36.171",
+     "asked": 20,
+     "read": 2368,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:40.282",
+     "asked": 20,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:40.442",
+     "asked": 21,
+     "read": 2384,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:42.350",
+     "asked": 21,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:42.505",
+     "asked": 22,
+     "read": 2400,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:45.085",
+     "asked": 22,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:45.241",
+     "asked": 23,
+     "read": 2416,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:46.973",
+     "asked": 23,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:47.128",
+     "asked": 24,
+     "read": 2432,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:48.762",
+     "asked": 24,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:48.920",
+     "asked": 25,
+     "read": 2448,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:53.982",
+     "asked": 25,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:54.135",
+     "asked": 26,
+     "read": 2464,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:55.578",
+     "asked": 26,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:55.735",
+     "asked": 27,
+     "read": 2480,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:57.460",
+     "asked": 27,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:57.606",
+     "asked": 28,
+     "read": 2496,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:24:59.463",
+     "asked": 28,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:24:59.622",
+     "asked": 29,
+     "read": 2512,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:07.659",
+     "asked": 29,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:07.812",
+     "asked": 30,
+     "read": 2528,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:10.734",
+     "asked": 30,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:10.884",
+     "asked": 31,
+     "read": 2544,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:15.711",
+     "asked": 31,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T20:25:21.765",
+     "result": "put back",
+     "read": 2048,
+     "ended": "stopped by you at 31"
+    }
+   ]
+  },
+  {
+   "setting": "contrast",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:25:43.426",
+     "asked": -1,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:50.826",
+     "asked": -1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:50.977",
+     "asked": -2,
+     "read": 2016,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:52.929",
+     "asked": -2,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:53.089",
+     "asked": -3,
+     "read": 2000,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:54.070",
+     "asked": -3,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:54.224",
+     "asked": -4,
+     "read": 1984,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:55.129",
+     "asked": -4,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:55.280",
+     "asked": -5,
+     "read": 1968,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:25:59.406",
+     "asked": -5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:25:59.551",
+     "asked": -6,
+     "read": 1952,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:00.676",
+     "asked": -6,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:00.831",
+     "asked": -7,
+     "read": 1936,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:01.930",
+     "asked": -7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:02.079",
+     "asked": -8,
+     "read": 1920,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:03.121",
+     "asked": -8,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:03.278",
+     "asked": -9,
+     "read": 1904,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:04.280",
+     "asked": -9,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:04.430",
+     "asked": -10,
+     "read": 1888,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:09.471",
+     "asked": -10,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:09.629",
+     "asked": -11,
+     "read": 1872,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:11.127",
+     "asked": -11,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:11.277",
+     "asked": -12,
+     "read": 1856,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:12.781",
+     "asked": -12,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:12.941",
+     "asked": -13,
+     "read": 1840,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:14.374",
+     "asked": -13,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:14.524",
+     "asked": -14,
+     "read": 1824,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:16.499",
+     "asked": -14,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:16.652",
+     "asked": -15,
+     "read": 1808,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:22.443",
+     "asked": -15,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:22.603",
+     "asked": -16,
+     "read": 1792,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:24.054",
+     "asked": -16,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:24.202",
+     "asked": -17,
+     "read": 1776,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:26.014",
+     "asked": -17,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:26.170",
+     "asked": -18,
+     "read": 1760,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:27.282",
+     "asked": -18,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:27.434",
+     "asked": -19,
+     "read": 1744,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:28.489",
+     "asked": -19,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:28.649",
+     "asked": -20,
+     "read": 1728,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:34.421",
+     "asked": -20,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:26:34.568",
+     "asked": -21,
+     "read": 1712,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:26:37.386",
+     "asked": -21,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T20:26:41.831",
+     "result": "put back",
+     "read": 2048,
+     "ended": "stopped by you at -21"
+    }
+   ]
+  }
+ ],
+ "menu_change": {
+  "setting": "volume",
+  "method": "The operator changed volume in the PRESET ADJUST menu with the monitor's own buttons. Nothing was written over serial.",
+  "events": [
+   {
+    "menu": 0,
+    "serial": 0
+   },
+   {
+    "menu": 5,
+    "serial": 0
+   },
+   {
+    "menu": 0,
+    "serial": 0
+   }
+  ]
+ }
+}

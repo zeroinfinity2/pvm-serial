@@ -4,6 +4,8 @@
 
 The late brightness experiments recorded an on-screen value of zero after local adjustment while the serial starting brightness was still +15. A subsequent serial +1 command produced serial +16, and the operator then saw +16 in the menu. This supports distinct observable states under the tested conditions. Firmware storage, ownership and synchronization mechanisms remain **Unresolved**. See the [brightness recheck](../../research/captures/pvm_brightness_recheck_20261216_145133.json) and [subsequent step test](../../research/captures/pvm_brightness_step_test_20261216_145336.json).
 
+A controlled run on December 24 showed the same for volume. The operator changed it from 0 to 5 and back in the PRESET ADJUST menu, and the register stayed at 0 throughout. [Range capture](../../research/captures/pvm_picture_range_test_20261224_201319.json) In a second test the menu was at 4 and the register at 0. A serial step of +1 set both to 1, so the step was added to the register, not to the menu's number. That agrees with the brightness test. [Full range capture](../../research/captures/pvm_picture_full_range_test_20261224_205519.json)
+
 The LOCAL input experiment retained RGB B in serial readback throughout the manually prompted selections. The physical observations fields are blank in that capture. This provides evidence of unchanged serial state during the run. Front-panel precedence, mini-DIN behavior and general synchronization need controlled comparison with recorded physical observations. [LOCAL state capture](../../research/captures/pvm_state_test_20261216_140736.json)
 
 ## Geometry

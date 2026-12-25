@@ -1,7 +1,7 @@
 """What version 0.1.0 sends, returns and refuses, frozen in golden_0_1_0.json.
 
 The file was recorded from 0.1.0 (commit 42865ab). A later version must reproduce it: only
-the imports below may change. Don't record it again to make a failing test pass.
+the imports below and `use_limits_of_0_1_0` may change. Don't record it again to make a failing test pass.
 No test here opens a serial port. The simulated monitor runs on a simulated clock, so
 the recorded times are exact: one millisecond for each byte received.
 """
@@ -12,16 +12,16 @@ import logging
 import sys
 import unittest
 from collections import deque
-from dataclasses import fields, is_dataclass
+from dataclasses import fields, is_dataclass, replace
 from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
-from pvm_serial import PictureControl, PVMError, ScanMode, SignalType, SyncMode, TransportError
+from pvm_serial import PictureControl, PictureLimits, PVMError, ScanMode, SignalType, SyncMode, TransportError
 from pvm_serial import exceptions as errors
 from pvm_serial import monitor as driver
-from pvm_serial.models.pvm_1953md import ExperimentalInquiry, Input, PVM1953MD, inquire
+from pvm_serial.models.pvm_1953md import MODEL, ExperimentalInquiry, Input, PVM1953MD, inquire
 from pvm_serial.protocol import FrameReader, build_frame
 
 TESTS = Path(__file__).resolve().parent
@@ -33,6 +33,17 @@ NAK_00 = bytes.fromhex("02 04 41 01 05 00 B5")
 NAK_01 = bytes.fromhex("02 04 41 01 05 01 B4")
 PICTURE_OFFSETS = {0x01: 1, 0x02: 3, 0x04: 5, 0x08: 7, 0x10: 9, 0x80: 11}
 NEUTRAL = {"chroma": 0x800, "phase": 0x800, "brightness": 0x800, "aperture": 0, "contrast": 0x800, "volume": 0}
+
+
+def use_limits_of_0_1_0(test):
+    """Put 0.1.0's picture limits and steps back for one test. Tests on the monitor have widened them since."""
+    limits = {control: PictureLimits(0, 1, 1) for control in MODEL.picture}
+    limits[PictureControl.BRIGHTNESS] = PictureLimits(-20, 1, 20)
+    capabilities = replace(PVM1953MD.capabilities, picture_limits=tuple(limits.items()))
+    model = replace(MODEL, picture=limits, picture_across_zero=frozenset())
+    for change in (patch.object(PVM1953MD, "model", model), patch.object(PVM1953MD, "capabilities", capabilities)):
+        change.start()
+        test.addCleanup(change.stop)
 
 
 def reply(command, data=b""):
@@ -482,6 +493,9 @@ def dump():
 
 class GoldenTests(unittest.TestCase):
     maxDiff = 4000
+
+    def setUp(self):
+        use_limits_of_0_1_0(self)
 
     @classmethod
     def setUpClass(cls):

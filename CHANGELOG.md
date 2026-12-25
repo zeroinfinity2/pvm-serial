@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+**Volume can now go up to 255, the monitor's maximum. Set a lower limit in your application.**
+
+- PVM-1953MD: accept volume and aperture from 0 to 255, chroma, phase and contrast from -128 to +127, and brightness from -127 to +127, as tried on the monitor. The PVM-1353MD and PVM-2053MD, assumed from it, take the same limits.
+- PVM-1953MD: move every picture control by up to 127 in one step. Brightness and contrast also cross zero in one step. Chroma and phase stop there on the way.
+- Add `Model.picture_across_zero`. Without it, a relative step still stops at zero.
+- Document that the PVM-1953MD doesn't report changes made with its own buttons.
+
 ## 0.2.0
 
 The package is now **pvm-serial**, a library for several PVM models. The PVM-1953MD behaves as in 0.1.0.

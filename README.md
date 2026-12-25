@@ -101,7 +101,7 @@ pvm-serial --model PVM-1953MD --port COM3 --json status
 
 ## Limits to know about
 
-On the PVM-1953MD, chroma, phase, aperture, contrast and volume accept only 0 to 1, and brightness accepts -20 to +1. **These are placeholders**: they are the values that were tried, not the monitor's range. See [known limitations](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/known-limitations.md).
+On the PVM-1953MD, volume and aperture accept 0 to 255, chroma, phase and contrast -128 to +127, and brightness -127 to +127. That is the range of the monitor's own menu, except for brightness -128, which wasn't tried. Volume 255 is the monitor's maximum, so set a lower limit in your application. The PVM-1953MD doesn't report changes made with its own buttons, so the next change over serial can make the picture or the volume jump. See [known limitations](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/known-limitations.md).
 
 ## Documentation
 

@@ -16,6 +16,7 @@ from pvm_serial import (
 from pvm_serial.models.pvm_1953md import (
     ExperimentalInquiry, Input, MODEL, PVM1953MD, RemoteMode, inquire, relative_write,
 )
+from pvm_serial.models.pvm_1953md_siblings import PVM1353MD
 from pvm_serial.protocol import FrameReader, build_frame, checksum, parse_frame
 from pvm_serial.transport import SerialTransport
 
@@ -143,12 +144,12 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(reader.pop().command, 4)
 
     def test_signed_relative_encoding(self):
-        for delta, encoding in {1: "00 10", -1: "0F F0", 20: "01 40", -20: "0E C0"}.items():
+        for delta, encoding in {1: "00 10", -1: "0F F0", 127: "07 F0", -127: "08 10"}.items():
             self.assertEqual(
                 relative_write(PictureControl.BRIGHTNESS, delta),
                 b"\x47\x04" + bytes.fromhex(encoding),
             )
-        for invalid in (True, 0, 21, -21, 0.5):
+        for invalid in (True, 0, 128, -128, 0.5):
             with self.assertRaises(ValueError):
                 relative_write(PictureControl.BRIGHTNESS, invalid)
 
@@ -320,22 +321,82 @@ class DriverTests(unittest.TestCase):
             self.assertEqual(self.client.set_picture(control, 0).serially_reported.value, 0)
             self.assertEqual(self.fake.requests[-2], bytes((0x47, selector, 15, 240)))
 
-    def test_brightness_crosses_neutral_with_verified_steps(self):
+    def test_picture_crosses_neutral_in_one_verified_step(self):
         self.assertEqual(self.client.set_brightness(-20).serially_reported.value, -20)
         self.assertEqual(self.client.set_brightness(1).serially_reported.value, 1)
         self.assertEqual(
             [request.hex() for request in self.fake.requests if request[0] == 0x47],
-            ["47040ec0", "47040140", "47040010"],
+            ["47040ec0", "47040150"],
         )
+
+    def test_an_assumed_model_stops_at_neutral(self):
+        with PVM1353MD(transport=self.fake, allow_unverified={"picture"}) as client:
+            client.set_brightness(-20)
+            self.assertEqual(client.set_brightness(39).serially_reported.value, 39)
+        self.assertEqual(self.picture_writes(), [-20, 20, 39])
 
     def test_picture_noop_and_limits(self):
         self.assertTrue(self.client.set_brightness(0).acknowledgements_complete)
         self.assertEqual(self.fake.requests, [b"\x62\x01"])
-        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.CONTRAST, 5),
-                               (PictureControl.BRIGHTNESS, -21), (PictureControl.PHASE, True)):
+        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 256),
+                               (PictureControl.CONTRAST, -129), (PictureControl.CONTRAST, 128),
+                               (PictureControl.BRIGHTNESS, -128), (PictureControl.BRIGHTNESS, 128),
+                               (PictureControl.CHROMA, 128), (PictureControl.PHASE, -129),
+                               (PictureControl.APERTURE, 256), (PictureControl.APERTURE, -1),
+                               (PictureControl.PHASE, True)):
             with self.assertRaises(UnsupportedValue):
                 self.client.set_picture(control, value)
         self.assertEqual(len(self.fake.requests), 1)
+
+    def picture_writes(self):
+        """The steps that were sent, each of which must have been read back."""
+        steps = []
+        for index, request in enumerate(self.fake.requests):
+            if request[0] == 0x47:
+                self.assertEqual(self.fake.requests[index + 1], b"\x62\x01")
+                value = int.from_bytes(request[2:], "big")
+                steps.append((value - 0x1000 if value & 0x800 else value) // 16)
+        return steps
+
+    def test_whole_tried_range_in_verified_steps(self):
+        for control, targets, sent in (
+            (PictureControl.VOLUME, (127, 254, 255, 128, 1, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.VOLUME, (255, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.APERTURE, (255, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.CHROMA, (127, -128, 0), [127, -127, -127, -1, 127, 1]),
+            (PictureControl.PHASE, (-1, 1), [-1, 1, 1]),  # Never tried across zero in one step.
+            (PictureControl.CONTRAST, (127, -128, 30, -20, 0), [127, -127, -127, -1, 127, 31, -50, 20]),
+            (PictureControl.BRIGHTNESS, (127, -127, 39, -20, 0), [127, -127, -127, 127, 39, -59, 20]),
+        ):
+            with self.subTest(control):
+                self.fake.requests.clear()
+                for target in targets:
+                    change = self.client.set_picture(control, target)
+                    self.assertTrue(change.acknowledgements_complete)
+                    self.assertEqual(change.serially_reported.value, target)
+                    self.assertEqual(self.client.get_picture_settings().value[control].steps, target)
+                self.assertEqual(self.picture_writes(), sent)
+
+    def test_trouble_partway_stops_without_a_resend(self):
+        real = self.fake.respond
+        # The second step has no effect, and this is the answer to it.
+        for name, answer, error in (
+            ("no effect", ACK, VerificationError), ("lost", b"", UncertainWriteError),
+            ("refused", NAK, NegativeAcknowledgement),
+        ):
+            with self.subTest(name):
+                self.fake.picture[:] = NEUTRAL
+                self.fake.requests.clear()
+
+                def respond(request):
+                    if request[0] == 0x47 and sum(sent[0] == 0x47 for sent in self.fake.requests) == 2:
+                        return answer
+                    return real(request)
+
+                with patch.object(self.fake, "respond", side_effect=respond), self.assertRaises(error):
+                    self.client.set_volume(254)
+                self.assertEqual(sum(request[0] == 0x47 for request in self.fake.requests), 2)
+                self.assertEqual(self.client.get_picture_settings().value[PictureControl.VOLUME].steps, 127)
 
     def test_ack_without_effect_is_a_verification_error(self):
         self.fake.replies.extend((reply(0x72, NEUTRAL), ACK))

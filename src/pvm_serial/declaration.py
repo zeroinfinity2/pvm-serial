@@ -76,6 +76,7 @@ class Model:
     inputs: type[Enum] | None = None  # Each value is the code that the input read reports.
     scan_modes: tuple[ScanMode, ...] = ()
     picture: Mapping[PictureControl, PictureLimits] = field(default_factory=dict)
+    picture_across_zero: frozenset[PictureControl] = frozenset()  # One relative step may change the sign.
     diagnostics: type[Enum] | None = None  # Named inquiries whose replies aren't decoded.
     pause_after_nak: float = 0.0  # Seconds.
 
@@ -103,10 +104,10 @@ class Model:
 
 
 def assumed_from(model: Model, name: str, reason: str) -> Model:
-    """The same declaration for a similar model, with every operation UNKNOWN."""
+    """The same declaration for a similar model, with every operation UNKNOWN. Picture steps stop at zero."""
     unknown = {"evidence": Evidence.UNKNOWN, "source": reason}
     return replace(
-        model, names=(name,),
+        model, names=(name,), picture_across_zero=frozenset(),
         reads={key: replace(read, **unknown) for key, read in model.reads.items()},
         writes={key: replace(write, **unknown, values=None) for key, write in model.writes.items()},
     )
