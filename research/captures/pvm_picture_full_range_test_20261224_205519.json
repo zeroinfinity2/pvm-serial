@@ -1,0 +1,208 @@
+{
+ "model": "PVM-1953MD",
+ "date": "2026-12-24",
+ "method": "One relative step for each number, whatever the distance (47, selector, (by * 16) & 0FFF). Before each step 6E answered 12 and 62 01 was unchanged. After it 62 01 was read again, and the operator compared the number in the PRESET ADJUST menu. \"asked\" and \"by\" are in steps, \"ms\" is the time from sending the step to having read back, \"read\" is the register word in decimal. The operator confirmed that PRESET was ON. Packets were not recorded.",
+ "runs": [
+  {
+   "setting": "volume",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:55:33.012",
+     "asked": 1,
+     "by": 1,
+     "ms": 82,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:55:43.350",
+     "asked": 1,
+     "by": 1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:55:45.616",
+     "result": "put back",
+     "read": 0,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "volume",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:56:33.702",
+     "asked": 127,
+     "by": 127,
+     "ms": 82,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:56:40.352",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:57:02.286",
+     "asked": 254,
+     "by": 127,
+     "ms": 80,
+     "read": 4064,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:57:12.144",
+     "asked": 254,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:57:17.355",
+     "asked": 255,
+     "by": 1,
+     "ms": 80,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:57:25.304",
+     "asked": 255,
+     "by": 1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:57:30.728",
+     "asked": 128,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:57:36.744",
+     "asked": 128,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:57:38.871",
+     "asked": 1,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:57:44.189",
+     "asked": 1,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:57:48.469",
+     "result": "put back",
+     "read": 0,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "brightness",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:58:14.793",
+     "asked": 127,
+     "by": 127,
+     "ms": 81,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:58:17.489",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:58:20.278",
+     "asked": 0,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:58:24.651",
+     "asked": 0,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:58:29.108",
+     "asked": -127,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:58:31.161",
+     "asked": -127,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:58:35.443",
+     "asked": -1,
+     "by": 126,
+     "ms": 80,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:58:37.568",
+     "asked": -1,
+     "by": 126,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:58:41.010",
+     "result": "put back",
+     "read": 2048,
+     "ended": "finished"
+    }
+   ]
+  }
+ ],
+ "operator_notes": [
+  "PRESET ADJUST offers -128 to 127 for brightness, chroma, phase and contrast, and 0 to 255 for volume and aperture. Read from the menu, not sent.",
+  "Volume was set to 4 in the menu with the monitor's own buttons while 62 01 still reported 0. After one step of +1 over serial the menu showed 1."
+ ]
+}

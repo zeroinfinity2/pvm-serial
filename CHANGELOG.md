@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- PVM-1953MD: accept volume 0 to 10, brightness -20 to +39 and contrast -20 to +30, as tried on the monitor. Chroma, phase and aperture still accept 0 to 1. The PVM-1353MD and PVM-2053MD, assumed from it, take the same limits.
-- PVM-1953MD: set brightness and contrast in one step, also across zero, and move volume by up to 5 at a time.
+- PVM-1953MD: accept volume 0 to 255, brightness -127 to +127 and contrast -20 to +30, as tried on the monitor. Chroma, phase and aperture still accept 0 to 1. The PVM-1353MD and PVM-2053MD, assumed from it, take the same limits.
+- PVM-1953MD: move brightness and volume by up to 127 in one step, and contrast by up to 50, also across zero.
 - Add `Model.picture_across_zero`. Without it, a relative step still stops at zero.
 - Document that the PVM-1953MD doesn't report changes made with its own buttons.
 

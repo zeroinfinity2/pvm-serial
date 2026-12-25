@@ -10,8 +10,9 @@
 
 ## PVM-1953MD
 
-- **The picture limits are the values that were tried.** Volume accepts 0 to 10, brightness -20 to +39 and contrast -20 to +30. Chroma, phase and aperture accept 0 to 1. The monitor's range isn't known, and wider limits need a test on it.
-- **The monitor doesn't report picture and volume changes made with its own buttons.** This was seen with volume and brightness. The readback keeps its old value, and the next change starts from that value, so the picture or the volume can jump. If the readback already equals the target, the library sends nothing. See [the menu and the registers](models/pvm-1953md-picture.md#the-menu-and-the-registers).
+- **The picture limits are the values that were tried.** Volume accepts 0 to 255, brightness -127 to +127 and contrast -20 to +30. Chroma, phase and aperture accept 0 to 1. The monitor's menu goes from -128 to +127, and from 0 to 255 for volume and aperture. Wider limits need a test over serial.
+- **Volume 255 is the monitor's maximum.** The library doesn't hold it lower. An application should.
+- **The monitor doesn't report picture and volume changes made with its own buttons.** This was seen with volume and brightness. The readback keeps its old value, and the next change is added to that value, not to the one in the menu. So the picture or the volume can jump. If the readback already equals the target, the library sends nothing. See [the menu and the registers](models/pvm-1953md-picture.md#the-menu-and-the-registers).
 - The library refuses to adjust a picture control whose current value is outside those limits or between two steps.
 - Overscan and underscan at the same time wasn't tested. The library turns the other mode off first.
 - `set_rgb_a_configuration()` reaches the three tested states. For the whole RGB byte, `65`, `69` and `6A` are verified.

@@ -144,12 +144,12 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(reader.pop().command, 4)
 
     def test_signed_relative_encoding(self):
-        for delta, encoding in {1: "00 10", -1: "0F F0", 39: "02 70", -59: "0C 50"}.items():
+        for delta, encoding in {1: "00 10", -1: "0F F0", 127: "07 F0", -127: "08 10"}.items():
             self.assertEqual(
                 relative_write(PictureControl.BRIGHTNESS, delta),
                 b"\x47\x04" + bytes.fromhex(encoding),
             )
-        for invalid in (True, 0, 60, -60, 0.5):
+        for invalid in (True, 0, 128, -128, 0.5):
             with self.assertRaises(ValueError):
                 relative_write(PictureControl.BRIGHTNESS, invalid)
 
@@ -338,9 +338,9 @@ class DriverTests(unittest.TestCase):
     def test_picture_noop_and_limits(self):
         self.assertTrue(self.client.set_brightness(0).acknowledgements_complete)
         self.assertEqual(self.fake.requests, [b"\x62\x01"])
-        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 11),
+        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 256),
                                (PictureControl.CONTRAST, -21), (PictureControl.CONTRAST, 31),
-                               (PictureControl.BRIGHTNESS, -21), (PictureControl.BRIGHTNESS, 40),
+                               (PictureControl.BRIGHTNESS, -128), (PictureControl.BRIGHTNESS, 128),
                                (PictureControl.CHROMA, 2), (PictureControl.PHASE, True)):
             with self.assertRaises(UnsupportedValue):
                 self.client.set_picture(control, value)
@@ -358,9 +358,10 @@ class DriverTests(unittest.TestCase):
 
     def test_whole_tried_range_in_verified_steps(self):
         for control, targets, sent in (
-            (PictureControl.VOLUME, (10, 0), [5, 5, -5, -5]),
+            (PictureControl.VOLUME, (127, 254, 255, 128, 1, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.VOLUME, (255, 0), [127, 127, 1, -127, -127, -1]),
             (PictureControl.CONTRAST, (30, -20, 0), [30, -50, 20]),
-            (PictureControl.BRIGHTNESS, (39, -20, 0), [39, -59, 20]),
+            (PictureControl.BRIGHTNESS, (127, -127, 39, -20, 0), [127, -127, -127, 127, 39, -59, 20]),
         ):
             with self.subTest(control):
                 self.fake.requests.clear()
@@ -388,9 +389,9 @@ class DriverTests(unittest.TestCase):
                     return real(request)
 
                 with patch.object(self.fake, "respond", side_effect=respond), self.assertRaises(error):
-                    self.client.set_volume(10)
+                    self.client.set_volume(254)
                 self.assertEqual(sum(request[0] == 0x47 for request in self.fake.requests), 2)
-                self.assertEqual(self.client.get_picture_settings().value[PictureControl.VOLUME].steps, 5)
+                self.assertEqual(self.client.get_picture_settings().value[PictureControl.VOLUME].steps, 127)
 
     def test_ack_without_effect_is_a_verification_error(self):
         self.fake.replies.extend((reply(0x72, NEUTRAL), ACK))
