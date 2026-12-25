@@ -20,14 +20,14 @@
 | Phase | `02` | 3–4 | `0800` | 0…1 | −128…+127 |
 | Brightness | `04` | 5–6 | `0800` | −127…+127 | −128…+127 |
 | Aperture | `08` | 7–8 | `0000` | 0…1 | 0…255 |
-| Contrast | `10` | 9–10 | `0800` | −20…+30 | −128…+127 |
+| Contrast | `10` | 9–10 | `0800` | −128…+127 | −128…+127 |
 | Volume | `80` | 11–12 | `0000` | 0…255 | 0…255 |
 
 The tested changes move the selected register by `0010` per integer step. The driver returns the raw word and, when the difference from neutral is a multiple of 16, a signed integer step count. An unaligned word produces `steps=None`. The operator read the ranges in the last column from the PRESET ADJUST menu. What a step past an end does wasn't tested, and neither were negative aperture and volume targets.
 
-On December 24, 2026, volume was moved from 0 to 10, brightness from 0 to 39, and contrast from 0 to 30 and from 0 to −20, by one step at a time. After each step the register read as expected and the operator saw the same number in the PRESET ADJUST menu. The operator ended the runs there. The register also took contrast 31 and −21, but nobody confirmed those in the menu, so they are outside the bounds. [Range capture](../../research/captures/pvm_picture_range_test_20261224_201319.json)
+On December 24, 2026, volume was moved from 0 to 10, brightness from 0 to 39, and contrast from 0 to 30 and from 0 to −20, by one step at a time. After each step the register read as expected and the operator saw the same number in the PRESET ADJUST menu. [Range capture](../../research/captures/pvm_picture_range_test_20261224_201319.json)
 
-Later that day volume went 0, 127, 254, 255, 128, 1, 0 and brightness 0, 127, 0, −127, −1, 0, in steps of up to 127. The operator saw each of those in the menu too, except the zeros at the end, which were only read back. The other values inside the bounds follow from the encoding and weren't tried one by one. [Full range capture](../../research/captures/pvm_picture_full_range_test_20261224_205519.json)
+Later that day volume went 0, 127, 254, 255, 128, 1, 0, brightness 0, 127, 0, −127, −1, 0, and contrast 0, 127, 0, −127, −128, −1, 0, in steps of up to 127. The operator saw each of those in the menu too, except the zeros at the end, which were only read back. The other values inside the bounds follow from the encoding and weren't tried one by one. [Full range capture](../../research/captures/pvm_picture_full_range_test_20261224_205519.json)
 
 ## The menu and the registers
 
@@ -55,14 +55,15 @@ After someone has used the menu:
 | +17…+39 | `01 10`…`02 70` | Brightness: +17, +32 and +39 |
 | −37…−59 | `0D B0`…`0C 50` | Brightness: −37 and −59 |
 | +126, +127, −127 | `07 E0`, `07 F0`, `08 10` | Brightness |
+| +127, −127 | `07 F0`, `08 10` | Contrast |
 | +5, −3, −7 | `00 50`, `0F D0`, `0F 90` | Volume |
 | +127, −127 | `07 F0`, `08 10` | Volume |
 
 The manual for the related [M2MD family](m2md.md) puts an 8-bit value in bits 11 to 4 of each preset word (p. 9). That fits the step of `0010` and the ranges in the menu.
 
-The driver reads the starting word before writing, checks both endpoints against the write policy, and verifies every relative step by querying the selected register. One step moves brightness and volume by up to 127 and contrast by up to 50, also across neutral. The other controls move by 1. 127 is the largest positive change that the encoding holds.
+The driver reads the starting word before writing, checks both endpoints against the write policy, and verifies every relative step by querying the selected register. One step moves volume, brightness and contrast by up to 127, also across neutral. The other controls move by 1. 127 is the largest positive change that the encoding holds.
 
-On December 24, 2026, contrast went 0, 30, −20, 7, 0, −12, 13, 22, −18, 0, brightness went 0, 39, −20, 12, 29, −8, and volume went 0, 5, 10, 3, 0, each in one step. The operator saw every value in the menu, and each step took 80 ms with its readback. [Jump capture](../../research/captures/pvm_picture_jump_test_20261224_203144.json) The largest contrast step up was +30. Larger ones, up to +50, use the same encoding and weren't tried. The largest brightness step across neutral was −59.
+On December 24, 2026, contrast went 0, 30, −20, 7, 0, −12, 13, 22, −18, 0, brightness went 0, 39, −20, 12, 29, −8, and volume went 0, 5, 10, 3, 0, each in one step. The operator saw every value in the menu, and each step took 80 ms with its readback. [Jump capture](../../research/captures/pvm_picture_jump_test_20261224_203144.json) The largest steps across neutral were −50 for contrast and −59 for brightness.
 
 A target already reported by the monitor requires no write. ACK loss is followed by readback, with no automatic repeat of the write.
 

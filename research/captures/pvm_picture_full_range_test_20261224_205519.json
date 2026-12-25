@@ -199,6 +199,109 @@
      "ended": "finished"
     }
    ]
+  },
+  {
+   "setting": "contrast",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T21:00:43.119",
+     "asked": 127,
+     "by": 127,
+     "ms": 81,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:00:47.689",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:00:49.405",
+     "asked": 0,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:00:54.306",
+     "asked": 0,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:01:02.794",
+     "asked": -127,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:01:04.358",
+     "asked": -127,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:01:08.073",
+     "asked": -128,
+     "by": -1,
+     "ms": 80,
+     "read": 0,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:01:09.841",
+     "asked": -128,
+     "by": -1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:01:13.432",
+     "asked": -1,
+     "by": 127,
+     "ms": 80,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:01:15.247",
+     "asked": -1,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:01:17.911",
+     "asked": 0,
+     "by": 1,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:01:19.295",
+     "asked": 0,
+     "by": 1,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T21:01:20.379",
+     "result": "put back",
+     "read": 2048,
+     "ended": "stopped by the operator at 0"
+    }
+   ]
   }
  ],
  "operator_notes": [

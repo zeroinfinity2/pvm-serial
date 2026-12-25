@@ -339,7 +339,7 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(self.client.set_brightness(0).acknowledgements_complete)
         self.assertEqual(self.fake.requests, [b"\x62\x01"])
         for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 256),
-                               (PictureControl.CONTRAST, -21), (PictureControl.CONTRAST, 31),
+                               (PictureControl.CONTRAST, -129), (PictureControl.CONTRAST, 128),
                                (PictureControl.BRIGHTNESS, -128), (PictureControl.BRIGHTNESS, 128),
                                (PictureControl.CHROMA, 2), (PictureControl.PHASE, True)):
             with self.assertRaises(UnsupportedValue):
@@ -360,7 +360,7 @@ class DriverTests(unittest.TestCase):
         for control, targets, sent in (
             (PictureControl.VOLUME, (127, 254, 255, 128, 1, 0), [127, 127, 1, -127, -127, -1]),
             (PictureControl.VOLUME, (255, 0), [127, 127, 1, -127, -127, -1]),
-            (PictureControl.CONTRAST, (30, -20, 0), [30, -50, 20]),
+            (PictureControl.CONTRAST, (127, -128, 30, -20, 0), [127, -127, -127, -1, 127, 31, -50, 20]),
             (PictureControl.BRIGHTNESS, (127, -127, 39, -20, 0), [127, -127, -127, 127, 39, -59, 20]),
         ):
             with self.subTest(control):
