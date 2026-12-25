@@ -80,10 +80,10 @@ class PictureRegister:
 PICTURE_REGISTERS = {
     PictureControl.CHROMA: PictureRegister(0x01, 1, 0x0800, PictureLimits(0, 1, 1)),
     PictureControl.PHASE: PictureRegister(0x02, 3, 0x0800, PictureLimits(0, 1, 1)),
-    PictureControl.BRIGHTNESS: PictureRegister(0x04, 5, 0x0800, PictureLimits(-20, 39, 20)),
+    PictureControl.BRIGHTNESS: PictureRegister(0x04, 5, 0x0800, PictureLimits(-20, 39, 59)),
     PictureControl.APERTURE: PictureRegister(0x08, 7, 0x0000, PictureLimits(0, 1, 1)),
-    PictureControl.CONTRAST: PictureRegister(0x10, 9, 0x0800, PictureLimits(-20, 30, 1)),
-    PictureControl.VOLUME: PictureRegister(0x80, 11, 0x0000, PictureLimits(0, 10, 1)),
+    PictureControl.CONTRAST: PictureRegister(0x10, 9, 0x0800, PictureLimits(-20, 30, 50)),
+    PictureControl.VOLUME: PictureRegister(0x80, 11, 0x0000, PictureLimits(0, 10, 5)),
 }
 
 RGB_A_STATES = (
@@ -149,6 +149,7 @@ MODEL = Model(
     inputs=Input,
     scan_modes=tuple(ScanMode),
     picture={control: register.limits for control, register in PICTURE_REGISTERS.items()},
+    picture_across_zero=frozenset((PictureControl.BRIGHTNESS, PictureControl.CONTRAST)),
     diagnostics=ExperimentalInquiry,
 )
 

@@ -36,11 +36,12 @@ NEUTRAL = {"chroma": 0x800, "phase": 0x800, "brightness": 0x800, "aperture": 0, 
 
 
 def use_limits_of_0_1_0(test):
-    """Put 0.1.0's picture limits back for one test. Tests on the monitor have widened them since."""
+    """Put 0.1.0's picture limits and steps back for one test. Tests on the monitor have widened them since."""
     limits = {control: PictureLimits(0, 1, 1) for control in MODEL.picture}
     limits[PictureControl.BRIGHTNESS] = PictureLimits(-20, 1, 20)
     capabilities = replace(PVM1953MD.capabilities, picture_limits=tuple(limits.items()))
-    for change in (patch.dict(MODEL.picture, limits), patch.object(PVM1953MD, "capabilities", capabilities)):
+    model = replace(MODEL, picture=limits, picture_across_zero=frozenset())
+    for change in (patch.object(PVM1953MD, "model", model), patch.object(PVM1953MD, "capabilities", capabilities)):
         change.start()
         test.addCleanup(change.stop)
 

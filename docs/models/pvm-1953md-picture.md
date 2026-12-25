@@ -45,10 +45,20 @@ After someone has used the menu:
 | −1 | `0F F0` | All six parameters. Repeatedly for brightness and contrast |
 | +20 | `01 40` | Brightness, restoring −20 to 0 |
 | −20 | `0E C0` | Brightness, taking 0 to −20 |
+| +9…+30 | `00 90`…`01 E0` | Contrast: +9, +18, +25, +27 and +30 |
+| −7…−50 | `0F 90`…`0C E0` | Contrast: −7, −12, −40 and −50 |
+| +17…+39 | `01 10`…`02 70` | Brightness: +17, +32 and +39 |
+| −37…−59 | `0D B0`…`0C 50` | Brightness: −37 and −59 |
+| +5 | `00 50` | Volume, twice |
+| −3, −7 | `0F D0`, `0F 90` | Volume |
 
 The manual for the related [M2MD family](m2md.md) puts an 8-bit value in bits 11 to 4 of each preset word (p. 9). That would explain the step of `0010`, but it wasn't tested here.
 
-The driver reads the starting word before writing, checks both endpoints against the write policy, and verifies every relative step by querying the selected register. For brightness it limits each delta to ±20 and routes sign changes through neutral. Steps of 20 were tried only between 0 and −20. Other controls use ±1, so a distant target takes many writes. A target already reported by the monitor requires no write. ACK loss is followed by readback, with no automatic repeat of the write.
+The driver reads the starting word before writing, checks both endpoints against the write policy, and verifies every relative step by querying the selected register. Brightness and contrast reach any target in one step, also across neutral. Volume moves by up to 5 at a time, and the other controls by 1.
+
+On December 24, 2026, contrast went 0, 30, −20, 7, 0, −12, 13, 22, −18, 0, brightness went 0, 39, −20, 12, 29, −8, and volume went 0, 5, 10, 3, 0, each in one step. The operator saw every value in the menu, and each step took 80 ms with its readback. [Jump capture](../../research/captures/pvm_picture_jump_test_20261224_203144.json) The largest steps up were +30 for contrast and +39 for brightness. Larger ones, up to +50 and +59, use the same encoding and weren't tried.
+
+A target already reported by the monitor requires no write. ACK loss is followed by readback, with no automatic repeat of the write.
 
 The relative research recorded an ambiguous early fractional-looking attempt. Fractional precision is **Unresolved**. Brightness also had a serial value well outside the release's write envelope after that experiment. The API keeps such readings and refuses automated moves from them. Use the [research notes](pvm-1953md-research.md) and [evidence index](../../research/evidence-index.md) for the capture sequence.
 
