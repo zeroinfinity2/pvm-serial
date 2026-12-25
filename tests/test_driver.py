@@ -341,7 +341,9 @@ class DriverTests(unittest.TestCase):
         for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 256),
                                (PictureControl.CONTRAST, -129), (PictureControl.CONTRAST, 128),
                                (PictureControl.BRIGHTNESS, -128), (PictureControl.BRIGHTNESS, 128),
-                               (PictureControl.CHROMA, 2), (PictureControl.PHASE, True)):
+                               (PictureControl.CHROMA, 128), (PictureControl.PHASE, -129),
+                               (PictureControl.APERTURE, 256), (PictureControl.APERTURE, -1),
+                               (PictureControl.PHASE, True)):
             with self.assertRaises(UnsupportedValue):
                 self.client.set_picture(control, value)
         self.assertEqual(len(self.fake.requests), 1)
@@ -360,6 +362,9 @@ class DriverTests(unittest.TestCase):
         for control, targets, sent in (
             (PictureControl.VOLUME, (127, 254, 255, 128, 1, 0), [127, 127, 1, -127, -127, -1]),
             (PictureControl.VOLUME, (255, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.APERTURE, (255, 0), [127, 127, 1, -127, -127, -1]),
+            (PictureControl.CHROMA, (127, -128, 0), [127, -127, -127, -1, 127, 1]),
+            (PictureControl.PHASE, (-1, 1), [-1, 1, 1]),  # Never tried across zero in one step.
             (PictureControl.CONTRAST, (127, -128, 30, -20, 0), [127, -127, -127, -1, 127, 31, -50, 20]),
             (PictureControl.BRIGHTNESS, (127, -127, 39, -20, 0), [127, -127, -127, 127, 39, -59, 20]),
         ):

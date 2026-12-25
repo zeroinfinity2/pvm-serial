@@ -302,10 +302,338 @@
      "ended": "stopped by the operator at 0"
     }
    ]
+  },
+  {
+   "setting": "chroma",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T21:04:03.752",
+     "asked": 127,
+     "by": 127,
+     "ms": 82,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:04:11.561",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:04:14.340",
+     "asked": 0,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:04:21.835",
+     "asked": 0,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:04:24.530",
+     "asked": -127,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:04:32.246",
+     "asked": -127,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:04:36.751",
+     "asked": -128,
+     "by": -1,
+     "ms": 80,
+     "read": 0,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:04:47.253",
+     "asked": -128,
+     "by": -1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:04:50.588",
+     "asked": -1,
+     "by": 127,
+     "ms": 80,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:04:51.744",
+     "asked": -1,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:04:54.140",
+     "result": "put back",
+     "read": 2048,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "phase",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T21:05:13.682",
+     "asked": 127,
+     "by": 127,
+     "ms": 82,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:05:21.080",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:05:26.173",
+     "asked": 0,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:05:32.137",
+     "asked": 0,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:05:35.371",
+     "asked": -127,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:05:39.939",
+     "asked": -127,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:05:44.346",
+     "asked": -128,
+     "by": -1,
+     "ms": 80,
+     "read": 0,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:05:49.617",
+     "asked": -128,
+     "by": -1,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:05:55.495",
+     "asked": -1,
+     "by": 127,
+     "ms": 80,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:05:56.672",
+     "asked": -1,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:05:59.191",
+     "result": "put back",
+     "read": 2048,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "phase",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T21:06:17.552",
+     "asked": 127,
+     "by": 127,
+     "ms": 82,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:06:34.935",
+     "asked": 127,
+     "by": 127,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T21:06:56.343",
+     "result": "put back",
+     "read": 2048,
+     "ended": "stopped by the operator at 127"
+    }
+   ]
+  },
+  {
+   "setting": "aperture",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T21:07:09.963",
+     "asked": 127,
+     "by": 127,
+     "ms": 82,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:07:18.376",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:07:21.735",
+     "asked": 0,
+     "by": -127,
+     "ms": 80,
+     "read": 0,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:07:28.765",
+     "asked": 0,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:07:48.161",
+     "asked": 127,
+     "by": 127,
+     "ms": 80,
+     "read": 2032,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:07:49.505",
+     "asked": 127,
+     "by": 127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:07:51.569",
+     "asked": 200,
+     "by": 73,
+     "ms": 80,
+     "read": 3200,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:07:53.954",
+     "asked": 200,
+     "by": 73,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:07:56.064",
+     "asked": 255,
+     "by": 55,
+     "ms": 80,
+     "read": 4080,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:08:06.289",
+     "asked": 255,
+     "by": 55,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:08:15.516",
+     "asked": 128,
+     "by": -127,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:08:16.970",
+     "asked": 128,
+     "by": -127,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T21:08:18.107",
+     "asked": 1,
+     "by": -127,
+     "ms": 80,
+     "read": 16,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T21:08:18.108",
+     "asked": 1,
+     "by": -127,
+     "result": "not confirmed"
+    },
+    {
+     "at": "2026-12-24T21:08:19.355",
+     "result": "put back",
+     "read": 0,
+     "ended": "stopped by the operator at 1"
+    }
+   ]
   }
  ],
  "operator_notes": [
-  "PRESET ADJUST offers -128 to 127 for brightness, chroma, phase and contrast, and 0 to 255 for volume and aperture. Read from the menu, not sent.",
+  "PRESET ADJUST offers -128 to 127 for brightness, chroma, phase and contrast, and 0 to 255 for volume and aperture. Read from the menu.",
   "Volume was set to 4 in the menu with the monitor's own buttons while 62 01 still reported 0. After one step of +1 over serial the menu showed 1."
  ]
 }

@@ -76,13 +76,13 @@ class PictureRegister:
     limits: PictureLimits
 
 
-# The limits are the values that were tried. The monitor's own menu goes from -128 to 127, and
-# from 0 to 255 for aperture and volume.
+# The limits are the ends that were tried, which are the ends of the monitor's own menu. Only
+# brightness goes one further there, to -128.
 PICTURE_REGISTERS = {
-    PictureControl.CHROMA: PictureRegister(0x01, 1, 0x0800, PictureLimits(0, 1, 1)),
-    PictureControl.PHASE: PictureRegister(0x02, 3, 0x0800, PictureLimits(0, 1, 1)),
+    PictureControl.CHROMA: PictureRegister(0x01, 1, 0x0800, PictureLimits(-128, 127, 127)),
+    PictureControl.PHASE: PictureRegister(0x02, 3, 0x0800, PictureLimits(-128, 127, 127)),
     PictureControl.BRIGHTNESS: PictureRegister(0x04, 5, 0x0800, PictureLimits(-127, 127, 127)),
-    PictureControl.APERTURE: PictureRegister(0x08, 7, 0x0000, PictureLimits(0, 1, 1)),
+    PictureControl.APERTURE: PictureRegister(0x08, 7, 0x0000, PictureLimits(0, 255, 127)),
     PictureControl.CONTRAST: PictureRegister(0x10, 9, 0x0800, PictureLimits(-128, 127, 127)),
     PictureControl.VOLUME: PictureRegister(0x80, 11, 0x0000, PictureLimits(0, 255, 127)),
 }
