@@ -2,6 +2,8 @@
 
 This is the evidence for the PVM-1953MD, the one model that was tested on hardware. The source is the operator-supplied `pvm-test.zip`. The public archive carries 28 JSON captures and 20 source experiment scripts. Where present, the serial device identifier was replaced with `<redacted-serial-port>`. Filenames, observation text, packet bytes, timestamps and experiment outcomes were preserved. Files without device paths are byte-for-byte copies. The original ZIP was preserved separately. Its virtual environment, Python caches and operating system metadata were excluded.
 
+One capture was added later: [the range run of December 24, 2026](captures/pvm_picture_range_test_20261224_201319.json). It was compiled from the results of a separate script, which isn't included, so the manifest doesn't list it.
+
 The [manifest](manifest.json) records the original and shipped SHA-256 hashes and the number of device path substitutions in each file. The [evidence index](evidence-index.md) connects claims to their experiments and identifies limitations.
 
 The captures record actual bench experiments, including inconclusive and failed runs. Prompts, predictions, comments and exploratory command names in the scripts are historical material. Several scripts include writes and assumptions that were subsequently superseded. Review a script and supply an appropriate serial port before considering any run. The library and test suite never execute these scripts.

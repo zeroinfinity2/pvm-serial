@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- PVM-1953MD: accept volume 0 to 10, brightness -20 to +39 and contrast -20 to +30, as tried on the monitor. Chroma, phase and aperture still accept 0 to 1. The PVM-1353MD and PVM-2053MD, assumed from it, take the same limits.
+- Document that the PVM-1953MD doesn't report changes made with its own buttons.
+
 ## 0.2.0
 
 The package is now **pvm-serial**, a library for several PVM models. The PVM-1953MD behaves as in 0.1.0.

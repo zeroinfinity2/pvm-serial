@@ -331,11 +331,59 @@ class DriverTests(unittest.TestCase):
     def test_picture_noop_and_limits(self):
         self.assertTrue(self.client.set_brightness(0).acknowledgements_complete)
         self.assertEqual(self.fake.requests, [b"\x62\x01"])
-        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.CONTRAST, 5),
-                               (PictureControl.BRIGHTNESS, -21), (PictureControl.PHASE, True)):
+        for control, value in ((PictureControl.VOLUME, -1), (PictureControl.VOLUME, 11),
+                               (PictureControl.CONTRAST, -21), (PictureControl.CONTRAST, 31),
+                               (PictureControl.BRIGHTNESS, -21), (PictureControl.BRIGHTNESS, 40),
+                               (PictureControl.CHROMA, 2), (PictureControl.PHASE, True)):
             with self.assertRaises(UnsupportedValue):
                 self.client.set_picture(control, value)
         self.assertEqual(len(self.fake.requests), 1)
+
+    def picture_writes(self):
+        """The steps that were sent, each of which must have been read back."""
+        steps = []
+        for index, request in enumerate(self.fake.requests):
+            if request[0] == 0x47:
+                self.assertEqual(self.fake.requests[index + 1], b"\x62\x01")
+                value = int.from_bytes(request[2:], "big")
+                steps.append((value - 0x1000 if value & 0x800 else value) // 16)
+        return steps
+
+    def test_whole_tried_range_in_verified_steps(self):
+        for control, targets, sent in (
+            (PictureControl.VOLUME, (10, 0), [1] * 10 + [-1] * 10),
+            (PictureControl.CONTRAST, (30, -20, 0), [1] * 30 + [-1] * 50 + [1] * 20),
+            (PictureControl.BRIGHTNESS, (39, -20, 0), [20, 19, -20, -19, -20, 20]),
+        ):
+            with self.subTest(control):
+                self.fake.requests.clear()
+                for target in targets:
+                    change = self.client.set_picture(control, target)
+                    self.assertTrue(change.acknowledgements_complete)
+                    self.assertEqual(change.serially_reported.value, target)
+                    self.assertEqual(self.client.get_picture_settings().value[control].steps, target)
+                self.assertEqual(self.picture_writes(), sent)
+
+    def test_trouble_partway_stops_without_a_resend(self):
+        real = self.fake.respond
+        # The third step has no effect, and this is the answer to it.
+        for name, answer, error in (
+            ("no effect", ACK, VerificationError), ("lost", b"", UncertainWriteError),
+            ("refused", NAK, NegativeAcknowledgement),
+        ):
+            with self.subTest(name):
+                self.fake.picture[:] = NEUTRAL
+                self.fake.requests.clear()
+
+                def respond(request):
+                    if request[0] == 0x47 and sum(sent[0] == 0x47 for sent in self.fake.requests) == 3:
+                        return answer
+                    return real(request)
+
+                with patch.object(self.fake, "respond", side_effect=respond), self.assertRaises(error):
+                    self.client.set_volume(10)
+                self.assertEqual(sum(request[0] == 0x47 for request in self.fake.requests), 3)
+                self.assertEqual(self.client.get_picture_settings().value[PictureControl.VOLUME].steps, 2)
 
     def test_ack_without_effect_is_a_verification_error(self):
         self.fake.replies.extend((reply(0x72, NEUTRAL), ACK))
