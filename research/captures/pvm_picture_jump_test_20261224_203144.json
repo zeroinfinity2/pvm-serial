@@ -1,0 +1,316 @@
+{
+ "model": "PVM-1953MD",
+ "date": "2026-12-24",
+ "method": "One relative step for each number, whatever the distance (47, selector, (by * 16) & 0FFF). Before each step 6E answered 12 and 62 01 was unchanged. After it 62 01 was read again, and the operator compared the number in the PRESET ADJUST menu. \"asked\" and \"by\" are in steps, \"ms\" is the time from sending the step to having read back, \"read\" is the register word in decimal. The operator confirmed that PRESET was ON. The operator reported REMOTE ONLY for the volume run. Packets were not recorded.",
+ "runs": [
+  {
+   "setting": "contrast",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:32:09.278",
+     "asked": 30,
+     "by": 30,
+     "ms": 80,
+     "read": 2528,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:32:19.247",
+     "asked": 30,
+     "by": 30,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:32:23.483",
+     "asked": -20,
+     "by": -50,
+     "ms": 80,
+     "read": 1728,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:32:33.958",
+     "asked": -20,
+     "by": -50,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:32:37.945",
+     "asked": 7,
+     "by": 27,
+     "ms": 80,
+     "read": 2160,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:32:49.971",
+     "asked": 7,
+     "by": 27,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:32:52.485",
+     "asked": 0,
+     "by": -7,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:32:57.991",
+     "asked": 0,
+     "by": -7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:00.740",
+     "asked": -12,
+     "by": -12,
+     "ms": 80,
+     "read": 1856,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:33:06.077",
+     "asked": -12,
+     "by": -12,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:08.962",
+     "asked": 13,
+     "by": 25,
+     "ms": 80,
+     "read": 2256,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:33:15.154",
+     "asked": 13,
+     "by": 25,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:18.080",
+     "asked": 22,
+     "by": 9,
+     "ms": 80,
+     "read": 2400,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:33:23.361",
+     "asked": 22,
+     "by": 9,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:27.342",
+     "asked": -18,
+     "by": -40,
+     "ms": 80,
+     "read": 1760,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:33:32.833",
+     "asked": -18,
+     "by": -40,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:34.909",
+     "asked": 0,
+     "by": 18,
+     "ms": 80,
+     "read": 2048,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:33:38.168",
+     "asked": 0,
+     "by": 18,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:33:40.156",
+     "result": "put back",
+     "read": 2048,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "brightness",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:34:14.731",
+     "asked": 39,
+     "by": 39,
+     "ms": 80,
+     "read": 2672,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:34:23.743",
+     "asked": 39,
+     "by": 39,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:34:27.385",
+     "asked": -20,
+     "by": -59,
+     "ms": 80,
+     "read": 1728,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:34:35.773",
+     "asked": -20,
+     "by": -59,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:34:41.398",
+     "asked": 12,
+     "by": 32,
+     "ms": 80,
+     "read": 2240,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:34:49.178",
+     "asked": 12,
+     "by": 32,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:34:55.491",
+     "asked": 29,
+     "by": 17,
+     "ms": 80,
+     "read": 2512,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:35:00.632",
+     "asked": 29,
+     "by": 17,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:35:03.026",
+     "asked": -8,
+     "by": -37,
+     "ms": 80,
+     "read": 1920,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:35:09.990",
+     "asked": -8,
+     "by": -37,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:35:13.984",
+     "result": "put back",
+     "read": 2048,
+     "ended": "finished"
+    }
+   ]
+  },
+  {
+   "setting": "volume",
+   "before": {
+    "volume": 0,
+    "brightness": 2048,
+    "contrast": 2048,
+    "chroma": 2048,
+    "phase": 2048,
+    "aperture": 0
+   },
+   "events": [
+    {
+     "at": "2026-12-24T20:45:51.069",
+     "asked": 5,
+     "by": 5,
+     "ms": 80,
+     "read": 80,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:46:02.193",
+     "asked": 5,
+     "by": 5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:46:04.410",
+     "asked": 10,
+     "by": 5,
+     "ms": 80,
+     "read": 160,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:46:11.577",
+     "asked": 10,
+     "by": 5,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:46:13.080",
+     "asked": 3,
+     "by": -7,
+     "ms": 80,
+     "read": 48,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:46:17.368",
+     "asked": 3,
+     "by": -7,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:46:19.959",
+     "asked": 0,
+     "by": -3,
+     "ms": 80,
+     "read": 0,
+     "result": "read back as asked"
+    },
+    {
+     "at": "2026-12-24T20:46:25.532",
+     "asked": 0,
+     "by": -3,
+     "result": "confirmed on the PVM"
+    },
+    {
+     "at": "2026-12-24T20:46:27.238",
+     "result": "put back",
+     "read": 0,
+     "ended": "finished"
+    }
+   ]
+  }
+ ]
+}

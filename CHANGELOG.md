@@ -1,10 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Add `pvm-serial guide`. It tests a listed monitor, or compares an unlisted one with the known families, step by step. It shows each change before it sends it, puts the old setting back, and writes one report to share. For an unlisted model it also drafts the model file and its tests. It has run on pretend monitors only: nobody has used it with a real one yet.
+
+The library and the PVM-1953MD behave as in 0.3.0.
+
 ## 0.3.0
 
-- Add `pvm-serial guide`. It tests a listed monitor, or compares an unlisted one with the known families, step by step. It shows each change before it sends it, puts the old setting back, and writes one report to share. For an unlisted model it also drafts the model file and its tests.
+**Volume can now go up to 255, the monitor's maximum. Set a lower limit in your application.**
 
-The library and the PVM-1953MD behave as in 0.2.0.
+- PVM-1953MD: accept volume and aperture from 0 to 255, chroma, phase and contrast from -128 to +127, and brightness from -127 to +127, as tried on the monitor. The PVM-1353MD and PVM-2053MD, assumed from it, take the same limits.
+- PVM-1953MD: move every picture control by up to 127 in one step. Brightness and contrast also cross zero in one step. Chroma and phase stop there on the way.
+- Add `Model.picture_across_zero`. Without it, a relative step still stops at zero.
+- Document that the PVM-1953MD doesn't report changes made with its own buttons.
 
 ## 0.2.0
 
