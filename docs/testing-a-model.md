@@ -2,6 +2,28 @@
 
 A test on a real monitor is what moves an operation to "verified". You need the monitor, an RS-232 adapter and someone watching the screen. Read [hardware setup](hardware-setup.md) first, and keep the cabinet closed.
 
+## The easy way: the guide
+
+```sh
+pvm-serial guide
+```
+
+**The guide is new. So far it has run on pretend monitors only, and nobody has used it with a real one.** Watch the monitor, and stop with Ctrl+C if something looks wrong.
+
+The guide does the steps below with you. It asks for the port and the model, and checks the monitor's REMOTE setting. It then tests the input, scan, tally, RGB and picture controls, one at a time.
+
+- **You decide.** Before each change you see the exact packets. One yes covers the change and putting the old setting back.
+- **It stops when something is wrong.** After a missing or unexpected reply, a refusal or Ctrl+C, it sends nothing more. It then shows what to put back by hand.
+- **It keeps picture changes modest.** A picture control moves by a fifth of the range in the model's file, and then goes back.
+- **It keeps the volume low.** It asks you to turn the sound off or down first. It moves the volume by 5 at most, and never sets it above 10, or above a tenth of a shorter scale. If the monitor reports a higher volume, or none, it leaves the volume alone.
+- **It leaves out what it can't put back:** a setting with an unknown code or outside the limits, picture controls when the monitor's answers don't match what you see, and controls whose readback Sony's manual leaves unclear.
+- **It keeps two answers apart:** what the monitor reported, and what you saw. "I can't tell" is a useful answer.
+- **It writes one report.** Your port's name, home folder and user name are left out. You see the whole report before it is saved. Drag the file into the form's **Results** box.
+
+For a monitor that isn't listed, choose "Add a monitor that isn't listed". The guide sends the 13 inquiries of the probe, and carries on if some get no reply. If all of them get no reply, it offers the inquiries of the PVM-20M7MDE at address `02`, and tries no other address. It offers tests only if every reply fits exactly one known family. Even then, the match is a hint: the shape of a reply doesn't show what a command does. The guide also drafts a model file and tests, with everything marked `unknown`.
+
+The rest of this page is for testing by hand.
+
 ## 1. Start with inquiries
 
 An inquiry asks for a value and isn't meant to change anything. For a listed model:
@@ -40,7 +62,7 @@ You don't need to test white balance, landing, degauss, saving or factory reset.
 
 - the model name and the monitor's REMOTE menu setting
 - the adapter and cable
-- the probe file, or the `--verbose` output
+- the guide's report, the probe file, or the `--verbose` output
 - for each control: the command, what the library reported, what you saw on the screen, and whether you could set it back
 
 Remove port names, serial numbers and anything else you want to keep private.

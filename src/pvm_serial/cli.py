@@ -10,13 +10,13 @@ from collections.abc import Callable
 from dataclasses import fields, is_dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from pprint import pprint
 
-from . import probe
+from . import guide_terminal, probe
 from .common import by_name, enum_name
 from .exceptions import ModelLoadError, PVMError
+from .guide import Guide
 from .monitor import Monitor
 from .registry import known_models, model
 from .types import SwitchStatus
@@ -136,6 +136,9 @@ def _parser(kind: type[Monitor] | None) -> argparse.ArgumentParser:
                         help="Off allows writes that could do harm, for this command only")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("models", help="List the known models and how far each was tested")
+    sub.add_parser("guide", help="Test a monitor step by step, and get a report to share",
+                   description="Test a listed monitor or add a new one, step by step. It asks for everything it "
+                               "needs, shows each change before it is sent, and puts the old setting back.")
     ask = sub.add_parser("probe", help="Record an untested monitor's replies to known inquiries",
                          description=probe.__doc__)
     ask.add_argument("name", help="The model name on the monitor")
@@ -182,10 +185,6 @@ def _probe(args) -> int:
     if answer.strip().lower() != "yes":
         print("Nothing was sent.")
         return 1
-    try:
-        library = version("pvm-serial")
-    except PackageNotFoundError:
-        library = "unknown"
     connection = probe.transport(args.port)
     with args.file.open("x", encoding="utf-8") as output:
         try:
@@ -198,7 +197,8 @@ def _probe(args) -> int:
         finally:
             connection.close()
         json.dump({"model": args.name, "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                   "pvm_serial": library, "address": f"{args.address:02X}", "events": records}, output, indent=2)
+                   "pvm_serial": probe.library_version(), "address": f"{args.address:02X}",
+                   "events": records}, output, indent=2)
         output.write("\n")
     print(f"{sum(record['valid'] for record in records)} of {len(records)} inquiries got a valid reply. "
           f"The replies are in {args.file}. The port isn't recorded.")
@@ -226,6 +226,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.json:
                 print(json.dumps(rows))
             return status
+        if args.command == "guide":
+            if args.json or args.allow_unverified or args.safe_mode == "off":
+                parser.error("guide asks for each change itself, and never turns safe mode off. "
+                             "Use it without --json, --allow-unverified and --safe-mode")
+            return guide_terminal.run(
+                Guide(args.model, args.port, timeout=args.timeout, write_timeout=args.write_timeout))
         if kind is None and args.command != "probe":
             parser.error(f"--model is required for {args.command}. See {PROGRAM} models")
         if args.command == "capabilities":

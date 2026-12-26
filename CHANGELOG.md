@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add `pvm-serial guide`. It tests a listed monitor, or compares an unlisted one with the known families, step by step. It shows each change before it sends it, puts the old setting back, and writes one report to share. For an unlisted model it also drafts the model file and its tests. It has run on pretend monitors only: nobody has used it with a real one yet.
+
+The library and the PVM-1953MD behave as in 0.3.0.
+
 ## 0.3.0
 
 **Volume can now go up to 255, the monitor's maximum. Set a lower limit in your application.**
