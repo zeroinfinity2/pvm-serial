@@ -8,10 +8,15 @@ A test on a real monitor is what moves an operation to "verified". You need the 
 pvm-serial guide
 ```
 
+**The guide is new. So far it has run on pretend monitors only, and nobody has used it with a real one.** Watch the monitor, and stop with Ctrl+C if something looks wrong.
+
 The guide does the steps below with you. It asks for the port and the model, and checks the monitor's REMOTE setting. It then tests the input, scan, tally, RGB and picture controls, one at a time.
 
 - **You decide.** Before each change you see the exact packets. One yes covers the change and putting the old setting back.
 - **It stops when something is wrong.** After a missing or unexpected reply, a refusal or Ctrl+C, it sends nothing more. It then shows what to put back by hand.
+- **It keeps picture changes modest.** A picture control moves by a fifth of the range in the model's file, and then goes back.
+- **It keeps the volume low.** It asks you to turn the sound off or down first. It moves the volume by 5 at most, and never sets it above 10, or above a tenth of a shorter scale. If the monitor reports a higher volume, or none, it leaves the volume alone.
+- **It leaves out what it can't put back:** a setting with an unknown code or outside the limits, picture controls when the monitor's answers don't match what you see, and controls whose readback Sony's manual leaves unclear.
 - **It keeps two answers apart:** what the monitor reported, and what you saw. "I can't tell" is a useful answer.
 - **It writes one report.** Your port's name, home folder and user name are left out. You see the whole report before it is saved. Drag the file into the form's **Results** box.
 

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from pvm_serial import PictureControl, TransportError, cli, guide_terminal, probe
+from pvm_serial import PictureControl, PictureLimits, TransportError, cli, guide_terminal, probe
 from pvm_serial import guide as steps
 from pvm_serial import monitor as driver
 from pvm_serial.common import PICTURE_BITS
@@ -46,6 +46,9 @@ class Pretend:
         self.input, self.flags, self.rgb, self.under = 0x60, 0, 0x69, 0
         self.picture = ({control: 50 for control in PictureControl} if family != "PVM-1953MD"
                         else dict.fromkeys(PictureControl, 0))
+        self.picture[PictureControl.VOLUME] = 5 if family != "PVM-1953MD" else 0
+        self.volumes = []  # Every volume that a command set.
+        self.between = None  # The control whose value lies between two steps.
         self.remote = remote or 0x12
         self.fail_at, self.fault = fail_at, fault
         self.requests, self.rx, self.opened, self.used = [], b"", False, []
@@ -118,7 +121,8 @@ class Pretend:
             if not m2:
                 neutral = {control: 0 if control in (PictureControl.APERTURE, PictureControl.VOLUME) else 0x800
                            for control in PictureControl}
-            words = b"".join((neutral[control] + (self.picture[control] << shift)).to_bytes(2, "big")
+            words = b"".join((neutral[control] + (self.picture[control] << shift) + (control is self.between))
+                             .to_bytes(2, "big")
                              for control in PictureControl)
             fixed = {b"\x60\x01": bytes((0x70, 1, self.input)) + bytes(1 if m2 else 13),
                      b"\x6d\x80": bytes((0x7D, 0x80, self.flags)), b"\x62\x01": b"\x72\x01" + words,
@@ -147,6 +151,8 @@ class Pretend:
             self.picture[control] = data[1]
         else:
             raise AssertionError(f"Undeclared request {request.hex(' ')}")
+        if control is PictureControl.VOLUME and command in (0x41, 0x47, 0x4C):
+            self.volumes.append(self.picture[control])
         return b"\x04"
 
 
@@ -243,11 +249,15 @@ class ListedModelTests(GuideTests):
         self.assertEqual({test.evidence for test in tests}, {"verified"})
 
     def test_what_the_screen_shows_is_what_is_sent(self):
-        monitor = Pretend()
-        shown = drive(start(monitor))
-        promised = [raw[4:-1] for item in shown if item.kind == "test"
-                    for raw in (*item.data["test"].change, *item.data["test"].back)]
-        self.assertEqual([request for request in monitor.requests if request[0] < 0x60], promised)
+        for name, family in FAMILIES.items():
+            with self.subTest(name):
+                monitor = Pretend(family)
+                for control in (PictureControl.CHROMA, PictureControl.BRIGHTNESS):  # On the 1953MD both cross zero.
+                    monitor.picture[control] = 30
+                shown = drive(start(monitor, name))
+                promised = [raw[4:-1] for item in shown if item.kind == "test"
+                            for raw in (*item.data["test"].change, *item.data["test"].back)]
+                self.assertEqual([request for request in monitor.requests if request[0] < 0x60], promised)
 
     def test_every_write_needs_yes(self):
         for name, family in FAMILIES.items():
@@ -279,7 +289,7 @@ class ListedModelTests(GuideTests):
 
     def test_a_setting_that_cannot_be_put_back_is_skipped(self):
         monitor = Pretend()
-        monitor.picture[PictureControl.CHROMA] = 6
+        monitor.picture[PictureControl.CHROMA] = 200
         monitor.input, monitor.flags, monitor.rgb = 0x13, 6, 0x0F
         guide = start(monitor)
         drive(guide)
@@ -298,12 +308,12 @@ class ListedModelTests(GuideTests):
 
         def by_hand(number):
             if monitor.requests[number] == bytes.fromhex("2A 35"):  # After the tally test.
-                monitor.picture[PictureControl.CHROMA] = 9
+                monitor.picture[PictureControl.CHROMA] = 200
                 monitor.rgb = 0x65
         monitor.on_write = by_hand
         guide = start(monitor)
         shown = drive(guide)
-        self.assertEqual((monitor.rgb, monitor.picture[PictureControl.CHROMA]), (0x65, 9))
+        self.assertEqual((monitor.rgb, monitor.picture[PictureControl.CHROMA]), (0x65, 200))
         self.assertIn("moved", kinds(shown))
         self.assertEqual(guide.report["ended"], "finished")
 
@@ -331,17 +341,124 @@ class ListedModelTests(GuideTests):
             drive(start(monitor, "PVM-20M7MDE"), {"tests": ("tally",), "lamp": lit})
             self.assertEqual([request.hex() for request in monitor.requests if request[0] < 0x60], sent)
 
-    def test_targets_stay_away_from_the_ends(self):
-        kind = BUILT_IN["PVM-20M7MDE"]
-        limits = kind.model.picture[PictureControl.VOLUME]
-        for control in kind.model.picture:
-            for current in range(101):
-                target = steps._picture_target(control, current, limits)
-                self.assertTrue(0 <= target <= 100 and target != current)
-                if control is PictureControl.VOLUME:
-                    self.assertLessEqual(target, max(current, 10))
+    def test_picture_targets_are_visible_and_inside_the_limits_of_the_model(self):
+        for kind in dict.fromkeys(BUILT_IN.values()):
+            for limits in kind.model.picture.values():
+                for current in range(limits.minimum, limits.maximum + 1):
+                    target = steps._picture_target(current, limits)
+                    self.assertTrue(limits.minimum <= target <= limits.maximum)
+                    self.assertEqual(abs(target - current), (limits.maximum - limits.minimum) // 5)
+        for current in (0, 1):  # The smallest range that a model can declare.
+            self.assertEqual(steps._picture_target(current, PictureLimits(0, 1, 1)), 1 - current)
+
+    def test_volume_targets(self):
+        for limits, cap, step_ in ((PictureLimits(0, 255, 127), 10, 5), (PictureLimits(0, 100, None), 10, 5),
+                                   (PictureLimits(-60, 0, 1), -54, 5), (PictureLimits(0, 30, 1), 3, 3)):
+            for current in range(limits.minimum, limits.maximum + 1):
+                target = steps._volume_target(current, limits)
+                self.assertEqual(target is None, current > cap)
+                if target is not None:
+                    self.assertTrue(limits.minimum <= target <= cap and 0 < abs(target - current) <= step_)
+        self.assertIsNone(steps._volume_target(0, PictureLimits(0, 1, 1)))
+
+    def test_rgb_targets(self):
         self.assertEqual([steps._rgb_target(raw, frozenset((0x65, 0x69, 0x6A))) for raw in (0x65, 0x69, 0x6A)],
                          [0x69, 0x65, 0x69])
+
+
+class VolumeTests(GuideTests):
+    def run_picture(self, monitor, name, answers=None):
+        guide = start(monitor, name)
+        return guide, drive(guide, {"tests": ("picture",), "no-reply": ["address"], **(answers or {})})
+
+    def test_it_is_never_loud_and_is_put_back(self):
+        for name, family in (*FAMILIES.items(), (None, "PVM-1953MD"), (None, "PVM-14M2MDU"), (None, "PVM-20M7MDE")):
+            for volume in (0, 1, 5, 6, 10, 11, 50, 100, *(() if family == "PVM-20M7MDE" else (101, 200, 255))):
+                with self.subTest(name=name, family=family, volume=volume):
+                    monitor = Pretend(family)
+                    monitor.picture[PictureControl.VOLUME] = volume
+                    before = monitor.state
+                    guide, shown = self.run_picture(monitor, name, {} if name else {"goal": "unlisted"})
+                    self.assertEqual((guide.report["ended"], monitor.state), ("finished", before))
+                    if volume > steps.VOLUME_CAP:
+                        self.assertEqual(monitor.volumes, [])
+                        self.assertIn(["volume", "loud"], guide.report["skipped"])
+                        self.assertIn("louder than this tool ever sends", guide_terminal.SCREENS["tests"](
+                            step(shown, "tests").data))
+                    else:
+                        self.assertEqual((len(monitor.volumes), monitor.volumes[-1]), (2, volume))
+                        self.assertLessEqual(max(monitor.volumes), min(steps.VOLUME_CAP, volume + steps.VOLUME_STEP))
+                        self.assertLess(kinds(shown).index("sound"), next(
+                            index for index, item in enumerate(shown)
+                            if item.kind == "test" and item.data["test"].item == "volume"))
+
+    def test_without_a_yes_about_the_sound(self):
+        for name, family, left_out in ((None, "PVM-1953MD", 6), (None, "PVM-20M7MDE", 5),
+                                       ("PVM-1953MD", "PVM-1953MD", 1), ("PVM-20M7MDE", "PVM-20M7MDE", 1)):
+            monitor = Pretend(family)
+            guide, shown = self.run_picture(
+                monitor, name, {"sound": "no", **({} if name else {"goal": "unlisted"})})
+            self.assertEqual((monitor.volumes, kinds(shown).count("sound")), ([], 1))
+            self.assertEqual(sum("the sound" in reason for _, reason in guide.report["skipped"]), left_out)
+
+    def test_a_volume_that_cannot_be_read(self):
+        monitor = Pretend()
+        monitor.between = PictureControl.VOLUME
+        guide, shown = self.run_picture(monitor, "PVM-1953MD")
+        self.assertEqual(monitor.volumes, [])
+        self.assertIn(["volume", "unread"], guide.report["skipped"])
+        self.assertNotIn("sound", kinds(shown))
+
+    def test_a_volume_that_goes_up_before_the_yes(self):
+        """The monitor reports a high volume only after the plan, or only after the test was shown."""
+        for kind, left in (("sound", None), ("test", "changed")):
+            monitor = Pretend()
+            guide = start(monitor)
+            run, answer = guide.steps(), None
+            with contextlib.suppress(StopIteration):
+                while True:
+                    item = run.send(answer)
+                    volume = kind == "sound" or (item.kind == "test" and item.data["test"].item == "volume")
+                    if item.kind == kind and volume:
+                        monitor.picture[PictureControl.VOLUME] = 200
+                    if item.kind == "stopped":
+                        self.assertEqual((item.data["reason"], item.data["test"]), (left, None))
+                    answer = {**ANSWERS, "tests": ("picture",), "inquiries": "yes", "test": "yes",
+                              "sound": "yes"}.get(item.kind, "")
+            self.assertEqual(monitor.volumes, [])
+            self.assertEqual(guide.report["ended"], f"stopped: {left}" if left else "finished")
+
+
+class PictureTests(GuideTests):
+    def test_it_starts_anywhere_and_comes_back(self):
+        for family, start_ in (("PVM-1953MD", 20), ("PVM-1953MD", -20), ("PVM-1953MD", 127), ("PVM-1953MD", -127),
+                               ("PVM-14M2MDU", 0), ("PVM-14M2MDU", 255), ("PVM-20M7MDE", 100)):
+            with self.subTest(family=family, start=start_):
+                monitor = Pretend(family)
+                for control in (PictureControl.CHROMA, PictureControl.PHASE, PictureControl.BRIGHTNESS):
+                    monitor.picture[control] = start_
+                before = monitor.state
+                guide = start(monitor, family)
+                drive(guide, {"tests": ("picture",)})
+                self.assertEqual((guide.report["ended"], monitor.state), ("finished", before))
+                self.assertIn("brightness", [test["item"] for test in guide.report["tests"]])
+
+    def test_an_answer_that_does_not_match_the_screen(self):
+        monitor = Pretend()
+        guide = start(monitor)
+        drive(guide, {"settings": "no"})
+        self.assertEqual({test["control"] for test in guide.report["tests"]}, set(steps.CONTROLS) - {"picture"})
+        self.assertIn(["picture", "mismatch"], guide.report["skipped"])
+        self.assertNotIn(0x47, [request[0] for request in monitor.requests])
+
+    def test_a_readback_that_the_manual_leaves_unclear(self):
+        for name in ("PVM-20M2MDE", None):
+            monitor = Pretend("PVM-14M2MDU")
+            guide = start(monitor, name)
+            drive(guide, {} if name else {"goal": "unlisted"})
+            self.assertEqual(guide.report["skipped"], [["aperture", "unclear"], ["contrast", "unclear"]])
+            self.assertEqual([test["item"] for test in guide.report["tests"] if test["control"] == "picture"],
+                             ["chroma", "phase", "brightness", "volume"])
 
 
 class FailureTests(GuideTests):
@@ -727,6 +844,18 @@ class TerminalTests(GuideTests):
         self.assertEqual(status, 130)
         self.assertIn("nothing to put back", output)
         self.assertEqual(list(Path().iterdir()), [])
+
+    def test_a_second_ctrl_c_while_the_port_closes(self):
+        monitor = Pretend()
+
+        def close():
+            if monitor.input != 0x60:
+                raise KeyboardInterrupt
+        monitor.close = close
+        status, output = self.run_cli(monitor, ["1", "yes", "1", "", "yes", KeyboardInterrupt],
+                                      "--model", "PVM-1953MD", "--port", PORT)
+        self.assertEqual(status, 130)
+        self.assertIn("PUT THIS BACK BY HAND: input RGB B", output)
 
     def test_enter_never_sends(self):
         monitor = Pretend()

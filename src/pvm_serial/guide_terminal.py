@@ -54,6 +54,10 @@ def _start(data: dict) -> str:
 This tool tests how your Sony PVM monitor answers over its RS-232 port.
 At the end you get one report file to share. Nothing is uploaded for you.
 
+  THIS GUIDE IS NEW. So far it has run on pretend monitors only, and nobody
+  has used it with a real one. Yours may be the first. Watch the monitor,
+  and stop if something looks wrong.
+
   KEEP THE MONITOR'S CABINET CLOSED. A CRT holds dangerous high voltage,
   even when it is switched off. You only need the connectors on the back.
 
@@ -64,7 +68,8 @@ At the end you get one report file to share. Nothing is uploaded for you.
   - Press Ctrl+C at any time to stop. Nothing more is sent after that.
 
 You need: the monitor switched on, an RS-232 cable or adapter, and a picture
-on the screen. A color picture is best."""
+on the screen. A color picture is best. Turn the sound off, or down, at its
+source or at the speakers."""
 
 
 def _model(data: dict) -> str:
@@ -107,6 +112,12 @@ the ones to send:
 Send them?"""
 
 
+PICTURE_NOTE = """
+Compare the picture values with the numbers in the monitor's own menu. Some
+monitors don't report what was changed with their own buttons.
+"""
+
+
 def _settings(data: dict) -> str:
     remote = data["remote"]
     rows = []
@@ -121,8 +132,8 @@ def _settings(data: dict) -> str:
 {_table(rows)}
 
 These are your settings from before the test. They stay here on the screen,
-and they go in the report.
-
+and they go in the report. Each test puts back what the monitor answered.
+{PICTURE_NOTE if data['picture'] else ''}
 Do they match what you see on the monitor?"""
 
 
@@ -243,7 +254,10 @@ def _expect(test: Test) -> str:
         PictureControl.BRIGHTNESS: f"the picture gets {'brighter' if up else 'darker'}.",
         PictureControl.APERTURE: f"the edges in the picture get {'sharper' if up else 'softer'}.",
         PictureControl.CONTRAST: f"the bright parts get {'brighter' if up else 'darker'}.",
-        PictureControl.VOLUME: f"the sound gets a little {'louder' if up else 'quieter'}. You need a sound source.",
+        PictureControl.VOLUME: (
+            f"the sound gets a little {'louder' if up else 'quieter'}. You may not hear it with\n"
+            "  the sound down. Then look at the number in the monitor's menu, or answer\n"
+            "  \"I can't tell\"."),
     }[item]
     if abs(test.new - test.old) == 1:
         text += ("\n  This is one small step, so you may not notice it. Then answer\n"
@@ -293,6 +307,16 @@ def _recorded(data: dict) -> str:
     seen = {"changed": "it changed", "nothing": "nothing changed", "unsure": "you couldn't tell"}[result["person_saw"]]
     return (f"  Recorded.  Monitor: {result['monitor_reported']}, then {result['monitor_reported_after']}.  "
             f"You: {seen}.")
+
+
+def _sound(data: dict) -> str:
+    return """TURN THE SOUND OFF, OR FAR DOWN, before the next tests.
+
+Do it at the source, at the amplifier, or by unplugging the audio cable.
+Don't use the monitor's own volume: not every monitor reports a change that
+was made there, and then the test would undo it.
+
+Is the sound off, or far down? Anything but yes leaves these tests out."""
 
 
 def _lamp(data: dict) -> str:
@@ -498,7 +522,8 @@ SCREENS: dict[str, Callable[[dict], str]] = {
     "nothing-sent": lambda data: "Nothing was sent." if not data["earlier"] else "Nothing more was sent.",
     "settings": _settings,
     "difference": lambda data: "What is different?",
-    "go-on": lambda data: "This is recorded. Do you want to go on?",
+    "go-on": lambda data: ("This is recorded. The tests can only put back what the monitor answered, so the\n"
+                           "picture controls and the volume are left out. Do you want to go on?"),
     "no-reply": _no_reply,
     "no-fit": _no_fit,
     "inquiry-refused": _inquiry_refused,
@@ -506,6 +531,7 @@ SCREENS: dict[str, Callable[[dict], str]] = {
     "tests": _tests,
     "no-tests": lambda data: "There is nothing that can be tested and safely put back." + _skipped(data),
     "test": _test,
+    "sound": _sound,
     "lamp": _lamp,
     "moved": lambda data: f"The {_control(data['test'].title)} setting was changed by hand. This test is skipped.",
     "seen": _seen,
@@ -620,7 +646,7 @@ def run(guide: Guide) -> int:
         except StopIteration:
             return 1 if (guide.report["ended"] or "").startswith("stopped") else 0
         except (KeyboardInterrupt, EOFError):
-            if steps.gi_frame is None:  # The steps have already said what to put back.
-                print()
+            if steps.gi_frame is None:  # A second Ctrl+C may have come before the steps could say this.
+                print(f"\nPUT THIS BACK BY HAND: {_change(guide.changed, guide.changed.old)}" if guide.changed else "")
                 return 130
             stop = True

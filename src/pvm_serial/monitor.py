@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Iterator
 from datetime import datetime, timezone
 from enum import Enum
 from math import isfinite
@@ -28,6 +28,16 @@ from .types import (
 LOGGER = logging.getLogger(__name__)
 T = TypeVar("T")
 U = TypeVar("U")
+
+
+def relative_steps(model: Model, control: PictureControl, current: int, target: int) -> Iterator[int]:
+    """The steps from one picture value to another, on a model that takes relative steps."""
+    most = model.picture[control].max_step
+    while current != target:
+        waypoint = 0 if current * target < 0 and control not in model.picture_across_zero else target
+        delta = max(-most, min(most, waypoint - current))
+        yield delta
+        current += delta
 
 
 class Monitor:
@@ -380,16 +390,13 @@ class Monitor:
                 f"{control.value} target must be an integer in [{limits.minimum}, {limits.maximum}]",
             )
         encode = self._encoder("picture", control)
-        across_zero = control in self.model.picture_across_zero
         with self._lock:
             state = read_steps()
             current = state.value
             if current is None or not limits.minimum <= current <= limits.maximum:
                 raise UnsupportedValue(f"{control.value} starting value is outside the tested envelope")
             acknowledgements = True
-            while current != target:
-                waypoint = 0 if current * target < 0 and not across_zero else target
-                delta = max(-limits.max_step, min(limits.max_step, waypoint - current))
+            for delta in relative_steps(self.model, control, current, target):
                 state, acknowledged = self._change(
                     encode(control, delta), target, current + delta, read_steps,
                 )

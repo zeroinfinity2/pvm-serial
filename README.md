@@ -31,7 +31,9 @@ Connect an RS-232 adapter to the monitor's RS-232C port, and set its on-screen R
 pvm-serial guide
 ```
 
-This asks you for everything it needs, so you don't have to read any code. It starts with inquiries. Before each change it shows what it will send, and it needs your yes. It asks what you saw on the screen, and then puts the old setting back. It never uses what [safe mode](#safe-mode) guards. At the end you get one report file, and it tells you how to [send it](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md).
+**This guide is new. So far it has run on pretend monitors only, and nobody has used it with a real one.** Watch the monitor, and stop with Ctrl+C if something looks wrong.
+
+It asks you for everything it needs, so you don't have to read any code. It starts with inquiries. Before each change it shows what it will send, and it needs your yes. It asks what you saw on the screen, and then puts the old setting back. It never uses what [safe mode](#safe-mode) guards. It asks you to turn the sound down, and never sets a volume above 10. At the end you get one report file, and it tells you how to [send it](https://github.com/zeroinfinity2/pvm-serial/blob/main/docs/testing-a-model.md).
 
 It also works for a model that isn't listed. It compares the monitor's replies with the known ones, and offers changes only if every reply fits exactly one of them.
 

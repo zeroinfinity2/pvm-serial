@@ -26,7 +26,7 @@ from .exceptions import (
     UncertainWriteError, UnexpectedResponse, UnknownModel, VerificationError,
 )
 from .models import BUILT_IN
-from .monitor import Monitor
+from .monitor import Monitor, relative_steps
 from .protocol import ACK, Frame, FrameReader, build_frame
 from .registry import _key, known_models, model as find_model
 from .transport import SerialTransport, Transport
@@ -35,6 +35,8 @@ from .types import InputStatus, PictureControl, PictureLimits, RGBConfiguration,
 REMOTE = b"\x6e"
 READS = ("remote", "input", "switches", "scan", "rgb", "picture")
 CONTROLS = ("input", "scan", "tally", "rgb", "picture")
+VOLUME_CAP = 10  # The guide never sends a higher volume, and leaves a louder monitor's volume alone.
+VOLUME_STEP = 5
 MODEL_NAME = re.compile(r"[A-Z]{2,4}-[A-Z0-9]{3,12}")
 FORM = "https://github.com/zeroinfinity2/pvm-serial/issues/new?template=new-model.yml"
 
@@ -181,21 +183,32 @@ class Test:
         return say(self.control, value)
 
 
-def _relative_steps(current: int, target: int, limits: PictureLimits) -> Iterator[int]:
-    """The steps that Monitor.set_picture() takes. If they ever differ, the gate refuses them."""
-    while current != target:
-        waypoint = 0 if current * target < 0 else target
-        delta = max(-limits.max_step, min(limits.max_step, waypoint - current))
-        yield delta
-        current += delta
+def _picture_target(current: int, limits: PictureLimits) -> int:
+    """A fifth of the range away, which a person can see, and towards its middle."""
+    step = max(1, (limits.maximum - limits.minimum) // 5)
+    return current - step if current > (limits.minimum + limits.maximum) // 2 else current + step
 
 
-def _picture_target(control: PictureControl, current: int, limits: PictureLimits) -> int:
-    if limits.max_step is not None:  # The limits are the values that were tried.
-        return max((limits.minimum, limits.maximum), key=lambda end: abs(end - current))
-    if control is PictureControl.VOLUME:  # Never much louder.
-        return max(limits.minimum, current - 20) if current > limits.minimum else limits.minimum + 10
-    return current - 20 if current > (limits.minimum + limits.maximum) // 2 else current + 20
+def _volume_target(current: int, limits: PictureLimits) -> int | None:
+    """A little louder, or a little quieter at the cap. None if the volume, old or new, would be above the cap."""
+    cap = min(VOLUME_CAP, (limits.maximum - limits.minimum) // 10)  # A short scale is loud sooner.
+    step = min(VOLUME_STEP, cap)
+    level = current - limits.minimum
+    if not step or level > cap:
+        return None
+    return current + step if level + step <= cap else max(limits.minimum, current - step)
+
+
+def _unclear(kind: type[Monitor], item: PictureControl) -> bool:
+    """Whether the source leaves open which value in the reply is this control's, so its old value isn't known."""
+    for base in kind.__mro__:  # An unlisted model has its family's doubts, and its declaration doesn't show them.
+        model = vars(base).get("model")
+        if model is not None and "picture" in model.reads and "picture" in model.writes:
+            write = model.writes["picture"]
+            if (model.reads["picture"].evidence is Evidence.UNKNOWN and write.evidence is not Evidence.UNKNOWN
+                    and write.evidence_for(item) is Evidence.UNKNOWN):
+                return True
+    return False
 
 
 def _rgb_target(raw: int, tried: frozenset | None) -> int:
@@ -267,18 +280,26 @@ def plan(kind: type[Monitor], settings: dict[str, Any]) -> tuple[list[Test], lis
             add(control, "", "set_rgb_configuration", (), old, _rgb_target(old, write.values),
                 lambda start, end: [encode(end)], lambda value: value, "rgb", "set", f"{old:02X}")
         else:
-            # An unclear readback may stop the run, so those controls come last.
+            # What nobody is sure of may stop the run, so those controls come last.
             for item in sorted(model.picture, key=lambda item: write.evidence_for(item) is Evidence.UNKNOWN):
                 limits, steps = model.picture[item], old[item].steps
                 if steps is None or not limits.minimum <= steps <= limits.maximum:
-                    skipped.append((item.value, "outside"))
+                    skipped.append((item.value, "unread" if steps is None else "outside"))
+                    continue
+                if _unclear(kind, item):
+                    skipped.append((item.value, "unclear"))
+                    continue
+                target = (_volume_target if item is PictureControl.VOLUME else _picture_target)(steps, limits)
+                if target is None:
+                    skipped.append((item.value, "loud"))
                     continue
 
                 def requests(start: int, end: int, item=item, limits=limits) -> list[bytes]:
-                    values = (end,) if limits.max_step is None else _relative_steps(start, end, limits)
+                    # The same steps as set_picture(). If they ever differ, the gate refuses them.
+                    values = (end,) if limits.max_step is None else relative_steps(model, item, start, end)
                     return [encode(item, value) for value in values]
 
-                add(control, item.value, "set_picture", (item,), steps, _picture_target(item, steps, limits),
+                add(control, item.value, "set_picture", (item,), steps, target,
                     requests, lambda value, item=item: item, "picture", "set", item.value, str(steps))
     return tests, skipped
 
@@ -332,6 +353,7 @@ class Guide:
         self._family: type[Monitor] | None = None
         self._agreed: object = None
         self._skip_remote = False
+        self._sound_down: bool | None = None  # None until the person was asked.
         self._settings: dict[str, Any] = {}
         self._pending: Test | None = None
         self._touched = False
@@ -370,7 +392,7 @@ class Guide:
             self._disconnect()
         if stop is not None:
             self.report["ended"] = f"stopped: {stop['reason']}"
-            pending = self._pending if self._touched else None
+            pending = self.changed
             if pending is not None:
                 self.report["put_back_by_hand"] = f"{pending.title}: {pending.words(pending.old)}"
             yield Step("stopped", data={
@@ -392,6 +414,11 @@ class Guide:
                 yield from self._identify()
         yield from self._contact()
         yield from self._test()
+
+    @property
+    def changed(self) -> Test | None:
+        """The test whose old setting may not be back yet."""
+        return self._pending if self._touched else None
 
     def _name(self) -> str:
         return self._new_name or self.report["model"]
@@ -555,7 +582,8 @@ class Guide:
                 shown.append((control, say(control, self._settings[control])))
         self.report["settings_before"] = dict(shown)
         answer = yield Step("settings", "choose", ("yes", "no", "unsure"), {
-            "remote": remote, "settings": shown, "menu": self.report["remote_menu"]})
+            "remote": remote, "settings": shown, "menu": self.report["remote_menu"],
+            "picture": "picture" in self._settings})
         self.report["settings_match"] = answer
         if answer == "no":
             self.report["setup"]["difference"] = self._clean((yield Step("difference", "text")))
@@ -654,6 +682,11 @@ class Guide:
             [name, "safe mode guards it" if write.harmful else "not part of this tool"]
             for name, write in model.writes.items() if write.harmful or name not in CONTROLS]
         tests, skipped = plan(self.kind, self._settings)
+        if self.report["settings_match"] == "no":  # Unlike an input, a picture value may be wrong without a sign.
+            tests = [test for test in tests if test.control != "picture"]
+            skipped = [item for item in skipped if item[0] in CONTROLS and item[0] != "picture"]
+            if "picture" in model.writes:
+                skipped.append(("picture", "mismatch"))
         self.report["skipped"] = [list(item) for item in skipped]
         if not tests:
             yield Step("no-tests", data={"skipped": skipped})
@@ -672,6 +705,14 @@ class Guide:
     def _one(self, planned: Test, number: int) -> Steps:
         """Change one setting, ask what the person saw, and put it back."""
         control = planned.control
+        # On a model that nobody is sure of, another control's command could change the volume.
+        if control == "picture" and (
+                planned.item == PictureControl.VOLUME.value or planned.evidence is Evidence.UNKNOWN):
+            if self._sound_down is None:
+                self._sound_down = (yield Step("sound", "yes")) == "yes"
+            if not self._sound_down:
+                self._skip(planned, "the person didn't turn the sound down")
+                return
         name = _read_of(self.kind.model, control)
         if name is not None:
             settings = _controls(name, self._monitor._read(name).value)  # Someone may have used the front panel.
@@ -818,6 +859,9 @@ PROBLEMS = {
 }
 WHY_SKIPPED = {
     "unknown": "its current setting has a code we don't know, so it couldn't be put back",
+    "loud": f"it is louder than this tool ever sends, which is {VOLUME_CAP} at most, so it couldn't be put back",
+    "mismatch": "the monitor's answer doesn't match what the person sees, so it couldn't be put back",
+    "unclear": "Sony's manual is unclear about which value is this control's, so it couldn't be put back",
     "outside": "its current setting is outside the values that were tried, so it couldn't be put back",
     "unread": "its current setting can't be read",
 }
