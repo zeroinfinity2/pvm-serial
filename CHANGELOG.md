@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add `pvm-serial guide`. It tests a listed monitor, or compares an unlisted one with the known families, step by step. It shows each change before it sends it, puts the old setting back, and writes one report to share. For an unlisted model it also drafts the model file and its tests. It has run on pretend monitors only: nobody has used it with a real one yet.
+- Document that the adapter used on the PVM-1953MD, a Sabrent CB-FTDI, plugs straight in, without a crossed cable, and that Sony's pin names are probably those of the computer's side.
 
 The library and the PVM-1953MD behave as in 0.3.0.
 
