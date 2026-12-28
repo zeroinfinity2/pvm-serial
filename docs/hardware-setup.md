@@ -23,7 +23,7 @@
 
 Sony's table for the PVM-1953MD's RS-232C connector has RX on pin 2, TX on 3, GND on 5, RTS on 7 and CTS on 8. Pins 1, 4, 6 and 9 are not used.
 
-**Sony's names are probably those of the computer's side.** Most USB adapters with a male 9-pin plug receive on pin 2 and send on pin 3. If the names were the monitor's own, such an adapter would need a crossed cable, and the one above works without. This is worked out and not measured: that adapter's maker gives no pin table, but it also works on another device that is documented to receive on pin 3.
+**Sony's names are those of the computer's side.** Most USB adapters with a male 9-pin plug receive on pin 2 and send on pin 3. If the names were the monitor's own, such an adapter would need a crossed cable, and the one above works without. Another adapter of the same model was measured on 2026-12-27: −6.4 V on pin 3 against pin 5 and nothing on pin 2, so it sends on pin 3.
 
 If nothing answers, find the pin that the adapter sends on: with the adapter plugged into a computer and nothing on its 9-pin plug, that pin has a steady negative voltage against pin 5.
 
